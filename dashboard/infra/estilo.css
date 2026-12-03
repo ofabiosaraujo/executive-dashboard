@@ -1,0 +1,98 @@
+/* ═══ INFRA — contratos de infraestrutura da unidade ═══════════════════════
+   Escopado em #pane-infra, pelo mesmo motivo do CSS da rampa: regra com ID
+   ganha de qualquer classe global, mesmo escrita antes. Reaproveita quase
+   tudo que já existe (.mcard, .wf-fluxo/.wf-item/.wf-seta/.wf-saida,
+   .rh-bars/.rh-bar, .gantt-row/.gantt-track/.gantt-bar/.gantt-today, .pill) —
+   só o que é genuinamente novo aqui ganha regra própria. */
+
+/* o .sgrid só tem c3/c4/q5 — falta a variante de duas colunas que os
+   cartões de unidade precisam (só há 2 unidades hoje) */
+#pane-infra .sgrid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* os 6 cartões de Ocupação numa linha só (pedido do Fábio, 17/11/2026) —
+   sem a variante, caíam no padrão de 1 coluna do .sgrid e empilhavam */
+#pane-infra .sgrid.c6{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:900px){ #pane-infra .sgrid.c6{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (max-width:560px){ #pane-infra .sgrid.c6{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* variação mês a mês dos cartões de Ocupação — mesma linguagem do ▲/▼ já
+   usado no resto do painel, com classe própria porque `.dlt` do DRH é
+   escopada em #pane-drh e tem outra forma (badge de tabela, não texto) */
+#pane-infra .infra-dlt{display:block;font-size:11px;font-weight:700;margin-top:4px}
+#pane-infra .infra-dlt.up{color:var(--ok)}
+#pane-infra .infra-dlt.down{color:var(--red)}
+/* "Por unidade" ao lado de "Por tipo", cada um no seu card.rh-card */
+#pane-infra .infra-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+@media (max-width:760px){ #pane-infra .infra-2col{grid-template-columns:1fr} }
+
+/* cabeçalho de tabela ordenável, mesma convenção de "Todas as vagas" (DRH) */
+#pane-infra th[data-infra-ord]{cursor:pointer;user-select:none}
+#pane-infra th[data-infra-ord] i{font-style:normal;color:var(--ink4);margin-left:2px}
+/* ⚠️ `td.l`/`th.l` só viram esquerda DENTRO da tabela que declarar a regra —
+   é global por padrão (number-like, alinhado à direita); mesma lição já
+   registrada para `.wf-tbl`/`.nn-busca-tbl` */
+#pane-infra table.infra-tbl td.l,#pane-infra table.infra-tbl th.l{text-align:left}
+
+/* dois cartões de unidade, clicáveis — o .mcard é <div> em todo o resto do
+   painel; aqui ele também nasce <button>, e a classe não distingue a tag */
+#pane-infra .mcard-btn{all:unset;display:block;cursor:pointer;width:100%}
+#pane-infra .mcard-btn:focus-visible{outline:2px solid var(--or);outline-offset:2px;border-radius:8px}
+#pane-infra .mcard-btn.on .mcard{border-color:var(--or);background:var(--tint)}
+#pane-infra .mcard-btn:hover .mcard{filter:drop-shadow(1px 1px 0 #e0e0e0) drop-shadow(2px 3px 5px rgba(0,0,0,.14))}
+
+/* o funil de status é colorido pelo PRÓPRIO status (Vigente/Renovação/
+   Atenção/Vencido), não pelo laranja genérico do workflow de NN — aqui a cor
+   já significa alguma coisa (o semáforo da planilha), então o destaque de
+   "selecionado" tem de usar essa cor em vez de apagá-la com o laranja global */
+#pane-infra .wf-seta{border-left:4px solid var(--wf, var(--n3))}
+#pane-infra .wf-seta.on{background:var(--wf, var(--or));color:#fff}
+#pane-infra .wf-seta.on:hover{filter:brightness(1.07)}
+#pane-infra .wf-seta.on .wf-n,
+#pane-infra .wf-seta.on .wf-v{color:#fff}
+/* ⚠️ Pedido do Fábio (16/11/2026): retângulo, não seta. O `.wf-seta` global
+   recorta a caixa em bico por `clip-path` (a forma de "etapa de workflow" do
+   NN); aqui não há etapa nenhuma — são quatro estados do semáforo lado a
+   lado, e o bico sugeria uma sequência que não existe. `clip-path:none`
+   desfaz o recorte; o padding simétrico substitui os 32/28/17px pensados
+   para a ponta do bico. */
+#pane-infra .wf-seta,
+#pane-infra .wf-fluxo .wf-item:first-child .wf-seta{
+  clip-path:none;border-radius:8px;padding:13px 16px}
+
+/* linha do tempo de vencimentos: reusa .gantt-row/.gantt-track/.gantt-bar/
+   .gantt-today tal como estão (mesmo idioma do gantt do DOM) — só o rótulo da
+   direita muda de "flag de prazo" para "dias até vencer" */
+#pane-infra .gantt-wrap{max-height:420px;overflow-y:auto;padding-right:4px}
+/* a legenda de dias ("vence em 162 d"/"venceu há 25 d") é mais larga que o
+   "flag de prazo" do gantt do DOM — .gantt-ticks tem de levar a MESMA coluna,
+   senão as réguas de cima e as barras de baixo desalinham */
+#pane-infra .gantt-row,#pane-infra .gantt-ticks{grid-template-columns:minmax(120px,22%) 1fr 110px}
+#pane-infra .gantt-track.semcusto{background:repeating-linear-gradient(135deg,var(--track),var(--track) 6px,#e8e8e8 6px,#e8e8e8 12px)}
+
+/* duas variantes de pill que ainda não existiam (as outras três — ok, risk,
+   neutral — já servem Vigente, Atenção e Cancelado) */
+#pane-infra .pill-amber{background:#FFF3E0;color:var(--amber)}
+#pane-infra .pill-vencido{background:#F3E5F5;color:var(--vencido)}
+
+/* linha de contrato clicável, e a ficha que abre embaixo dela */
+#pane-infra tr.infra-row{cursor:pointer}
+#pane-infra tr.infra-row:hover{background:var(--soft)}
+#pane-infra tr.infra-row td.l small{display:block;color:var(--ink4);font-size:11px;margin-top:2px}
+#pane-infra td.infra-nd{color:var(--ink4);font-style:italic}
+#pane-infra .infra-ficha td{background:var(--soft);padding:12px 14px}
+#pane-infra .infra-ficha .kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 18px}
+#pane-infra .infra-ficha .kv div{font-size:12px}
+#pane-infra .infra-ficha .kv b{display:block;color:var(--ink);font-size:13px;margin-top:2px}
+#pane-infra .infra-ficha .kv span{color:var(--ink3)}
+
+/* chips de filtro ativo, acima da tabela — mesma ideia das vagas do DRH */
+#pane-infra .infra-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+#pane-infra .infra-chip{display:inline-flex;align-items:center;gap:5px;background:var(--tint);
+  border:1px solid #f0dcc0;border-radius:12px;padding:3px 10px;font-size:12px;color:var(--ink2)}
+#pane-infra .infra-chip button{all:unset;cursor:pointer;color:var(--or);font-weight:700;line-height:1}
+#pane-infra .infra-limpar{all:unset;cursor:pointer;color:var(--ink3);font-size:12px;text-decoration:underline;
+  text-underline-offset:2px}
+#pane-infra .infra-limpar:hover{color:var(--ink)}
+
+@media (max-width:620px){
+  #pane-infra .gantt-row{grid-template-columns:1fr;gap:3px}
+}

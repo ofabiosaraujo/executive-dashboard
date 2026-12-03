@@ -1,0 +1,45 @@
+<div id="dash-wrapper">
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <div class="top-logo"><img src="__LOGO__" alt="Demo — Inspiração pelo Novo"></div>
+      <!-- ⚠️ O SUBTÍTULO SAIU (Fábio, 20/10/2026). Ele listava as abas
+           "Faturamento · Novos Negócios · DOM · DRH · SG&A · Áreas de Apoio",
+           que é exatamente o que a barra de navegação logo abaixo já mostra —
+           e ele já estava desatualizado, porque não citava o Planejamento
+           Estratégico. Rótulo escrito à mão ao lado de uma lista gerada
+           envelhece sozinho; a regra do `.top-title span` ficou no CSS para o
+           dia em que houver um subtítulo que diga outra coisa. -->
+      <div class="top-title">Dashboard Executivo - Demo</div>
+      <div class="top-actions">
+        <!-- preenchido pelo SELO do dados/datas.js: escrito à mão, ficou uma
+             semana atrasado sem ninguém notar -->
+        <span class="sprint-badge" id="selo"></span>
+        <button class="btn-dl" id="btnPptx" type="button">
+          <span aria-hidden="true">↓</span> Baixar apresentação
+        </button>
+        <!-- ⚠️ O "Sair" NASCE COM `display:none` INLINE, e não com `hidden`.
+             `[hidden]` da folha do navegador perde para qualquer `display`
+             declarado numa classe — foi o que deixou a barra de filtros dos
+             desligamentos à vista por semanas. Estilo inline ninguém vence, e
+             quem o remove é o `SSO` do script: enquanto o proxy não existir, um
+             botão de logout daria 404 e ensinaria que o painel está quebrado. -->
+        <a class="btn-sair" id="btnSair" href="__SSO_SAIR__" style="display:none"
+           title="Encerra a sessão do login Demo neste navegador.">Sair</a>
+      </div>
+    </div>
+  </div>
+  <div class="orange-line"></div>
+  <div class="nav-tabs" id="navTabs" role="tablist"></div>
+  <div class="content">
+    <div class="pane on" id="pane-home"   role="tabpanel"></div>
+    <div class="pane"    id="pane-fat"    role="tabpanel"></div>
+    <div class="pane"    id="pane-nn"     role="tabpanel"></div>
+    <div class="pane"    id="pane-dom"    role="tabpanel"></div>
+    <div class="pane"    id="pane-drh"    role="tabpanel"></div>
+    <div class="pane"    id="pane-sga"    role="tabpanel"></div>
+    <div class="pane"    id="pane-proja"  role="tabpanel"></div>
+    <div class="pane"    id="pane-apoio"  role="tabpanel"></div>
+    <div class="pane"    id="pane-infra"  role="tabpanel"></div>
+  <div class="pane"    id="pane-pe"     role="tabpanel"></div>
+  </div>
+</div>

@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+*.pyc
+
+# gerados pelo demo.py
+dashboard/saida/
+dashboard/report/saida/
+dashboard/ppt/*.pptx
+dashboard/ppt/pptx_b64.txt
+dashboard/ppt/pptx_nome.txt
+dashboard/drh/*.pptx
+dashboard/drh/rs_b64.txt
+dashboard/drh/rs_nome.txt
+dashboard/testes/baseline/

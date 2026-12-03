@@ -1,0 +1,236 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Planejamento Estratégico — CSS escopado em #pane-pe
+   ⚠️ TUDO LEVA O ID JUNTO, como o CSS da rampa: `#pane-pe table` (ID+elemento)
+   vence `table.minha-classe` (classe+elemento), e regra sem o ID perde dentro
+   do painel. É a mesma armadilha documentada para o #pane-drh.
+
+   ⚠️ 22 REGRAS SAÍRAM em 19/10/2026, quando a Apresentação deixou de ser
+   desenhada e virou o print do deck. ⚠️ E OUTRAS 20 SAÍRAM em 20/10/2026, com
+   a subaba KPIs virando infográfico: os cartões das três perguntas (`.pe-q*`),
+   a barra de filtros (`.pe-filtros`, `label.pe-f`), a tabela de atingimento
+   (`table.pe-kpi`, `tr.pe-nota`, `.pe-resp`), o aviso de ano futuro
+   (`.pe-aviso`), a moldura da projeção (`.pe-proj`) e a grade de duas colunas
+   (`.pe-2col`). Regra de CSS sem dono vira mistério na próxima leitura — é a
+   mesma limpeza que a faixa de motivos do DRH levou junto quando saiu da tela.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+#pane-pe .pe-corpo{padding-top:4px}
+
+/* ── os slides, em sequência ──────────────────────────────────────────────
+   ⚠️ `max-width` em vez de largura cheia: os slides são 16:9 e, numa tela
+   larga, esticá-los até a borda daria imagens altas demais para caber numa
+   dobra. 1060px é o que deixa o slide inteiro visível sem rolar.
+   ⚠️ E `aspect-ratio` com `height:auto`: sem ele o `height` do atributo HTML
+   vale durante o carregamento e a página pula 900px por slide enquanto as dez
+   imagens entram. */
+#pane-pe .pe-slides{display:flex;flex-direction:column;gap:22px;
+  margin:0 auto 26px;max-width:1060px}
+#pane-pe figure.pe-sl{margin:0}
+#pane-pe figure.pe-sl img{display:block;width:100%;height:auto;
+  aspect-ratio:16/9;border:1px solid var(--line);border-radius:8px;
+  box-shadow:0 2px 10px rgba(0,0,0,.07);background:#fff}
+#pane-pe figure.pe-sl figcaption{margin-top:7px;font-size:11px;color:var(--ink4);
+  text-align:center;letter-spacing:.02em}
+
+/* ── grades ──────────────────────────────────────────────────────────────── */
+#pane-pe .pe-3col{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:1180px){#pane-pe .pe-3col{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){#pane-pe .pe-3col{grid-template-columns:1fr}}
+#pane-pe .pe-3col h4{margin:0 0 8px;font-size:12px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);font-weight:600}
+#pane-pe .pe-av{margin-top:8px;font-size:11px;line-height:1.45;color:#8a4b00;
+  background:rgba(247,148,29,.1);border-radius:5px;padding:6px 8px}
+
+/* ═══ A FAIXA DE ABERTURA ═════════════════════════════════════════════════ */
+#pane-pe .pe-headline{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;
+  padding:4px 0 16px;margin-bottom:10px;border-bottom:1px solid var(--line2)}
+#pane-pe .pe-headline>div{min-width:124px}
+#pane-pe .pe-headline span{display:block;font-size:10px;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--ink4)}
+#pane-pe .pe-headline b{display:block;font-size:27px;font-weight:600;
+  line-height:1.15;margin:3px 0 1px;color:var(--ink)}
+#pane-pe .pe-headline b.alvo{color:var(--or)}
+#pane-pe .pe-headline i{font-style:normal;font-size:10.5px;color:var(--ink4)}
+#pane-pe .pe-headline .seta{min-width:0;font-size:20px;color:var(--ink4);
+  align-self:center;padding-top:12px}
+#pane-pe .pe-headline .risco{min-width:0;width:1px;align-self:stretch;
+  background:var(--line);margin:2px 4px}
+
+/* as barras do ciclo. ⚠️ A COR DIZ A NATUREZA DO ANO, e a natureza vem da
+   planilha — não de uma regra nossa sobre qual ano já passou. */
+#pane-pe .pe-cb-real{fill:#6C8794}
+#pane-pe .pe-cb-outlook{fill:#F7941D}
+#pane-pe .pe-cb-forecast{fill:#F7941D;opacity:.42}
+#pane-pe i.pe-sw{display:inline-block;width:11px;height:11px;border-radius:2px;
+  margin-right:5px;vertical-align:-1px}
+#pane-pe i.pe-sw.pe-cb-real{background:#6C8794}
+#pane-pe i.pe-sw.pe-cb-outlook{background:#F7941D}
+#pane-pe i.pe-sw.pe-cb-forecast{background:#F7941D;opacity:.42}
+#pane-pe i.tracejada.pe-swh{border-top-color:#1565C0}
+/* ⚠️ O NÚMERO EM CIMA DA BARRA LEVA HALO. A linha tracejada do "hoje" atravessa
+   a altura dos rótulos de 2023 e 2024, e sem o contorno branco o "158" aparece
+   RISCADO — que num quadro de valores se lê como número cancelado. `paint-order`
+   é o que desenha o contorno por baixo do preenchimento; o fundo do `.card` é
+   #fff, então o halo some no fundo. */
+#pane-pe .pe-cv{font-size:11px;fill:var(--ink2);text-anchor:middle;font-weight:600;
+  paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+#pane-pe .pe-cax{stroke:var(--line)}
+#pane-pe .pe-choje{stroke:#1565C0;stroke-width:1.6;stroke-dasharray:5 4}
+#pane-pe .pe-chojet{font-size:11px;fill:#1565C0;text-anchor:end;font-weight:600}
+
+/* ═══ OS VELOCÍMETROS ═════════════════════════════════════════════════════
+   Sete cartões iguais. ⚠️ Grade de três: com quatro por linha o arco fica
+   pequeno demais para o número do meio caber legível, e com dois a tela vira
+   uma coluna de rolagem. */
+#pane-pe .pe-gg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:1240px){#pane-pe .pe-gg{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:780px){#pane-pe .pe-gg{grid-template-columns:1fr}}
+#pane-pe .pe-g{display:flex;flex-direction:column}
+#pane-pe .pe-g-top{display:flex;align-items:flex-start;gap:9px;margin-bottom:2px}
+#pane-pe .pe-g-n{flex:0 0 auto;width:21px;height:21px;line-height:21px;
+  text-align:center;border-radius:50%;background:var(--track);color:var(--ink3);
+  font-size:11px;font-weight:700}
+#pane-pe .pe-g h4{margin:2px 0 0;font-size:13.5px;line-height:1.3;color:var(--ink);
+  font-weight:600;text-transform:none;letter-spacing:0}
+#pane-pe .pe-g-q{margin:7px 0 0;font-size:11px;line-height:1.4;color:var(--ink4);
+  background:var(--soft);border-radius:5px;padding:5px 8px;font-style:italic}
+
+#pane-pe svg.pe-gauge{display:block;width:100%;max-width:300px;height:auto;
+  margin:6px auto 2px}
+#pane-pe .pe-gt{fill:none;stroke:var(--track);stroke-width:13;stroke-linecap:round}
+#pane-pe .pe-gp{fill:none;stroke:var(--s,#7CB342);stroke-width:13;
+  stroke-linecap:round}
+#pane-pe .pe-gd{fill:#fff;stroke:var(--s,#7CB342);stroke-width:3.4}
+#pane-pe .pe-gref{stroke:var(--ink3);stroke-width:2;stroke-dasharray:3 2}
+#pane-pe .pe-gv{font-size:25px;font-weight:600;fill:var(--ink);text-anchor:middle}
+#pane-pe .pe-gl{font-size:9.5px;fill:var(--ink4);text-anchor:middle;
+  letter-spacing:.1em;text-transform:uppercase}
+#pane-pe .pe-ge{font-size:13px;font-weight:600;fill:var(--ink2);text-anchor:start}
+#pane-pe .pe-gx{font-size:9.5px;fill:var(--ink4);text-anchor:start}
+#pane-pe .pe-dir{text-anchor:end}
+
+/* a legenda do risco de referência no arco — só o indicador de fomento a tem */
+#pane-pe .pe-g-refl{margin:0 0 8px;font-size:10.5px;color:var(--ink4);
+  text-align:center}
+#pane-pe .pe-g-refl i{display:inline-block;width:0;height:11px;
+  border-left:2px dashed var(--ink3);margin-right:6px;vertical-align:-2px}
+#pane-pe .pe-g-falta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;
+  padding:9px 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);
+  font-size:12px;color:var(--ink3)}
+#pane-pe .pe-g-falta b{font-size:18px;font-weight:600;color:var(--ink)}
+#pane-pe .pe-g-falta b.nd{font-size:13px;color:var(--ink4);font-weight:500}
+#pane-pe .pe-g-falta span{margin-left:auto;font-size:11px;color:var(--ink4)}
+#pane-pe .pe-g-st{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+/* ⚠️ `.pe-g-oq` SAIU — o "o que é" de cada cartão virou o `title` do `?` ao lado
+   do título (20/10/2026). Regra de CSS sem dono vira mistério na próxima
+   leitura, e esta não volta: o lugar da explicação neste projeto é o hint. */
+#pane-pe .pe-g-av,#pane-pe .pe-g-nt{margin:8px 0 0;font-size:11px;
+  line-height:1.45;border-radius:5px;padding:6px 8px;cursor:help}
+#pane-pe .pe-g-av{color:#8a4b00;background:rgba(247,148,29,.1)}
+#pane-pe .pe-g-nt{color:var(--ink4);background:var(--soft)}
+/* a observação do asterisco: ressalva de cinco palavras não merece tarja */
+#pane-pe .pe-g-obs{margin:8px 0 0;font-size:11px;line-height:1.45;
+  color:var(--ink4);font-style:italic;cursor:help}
+#pane-pe details.pe-gmais{margin-top:auto;padding-top:11px}
+#pane-pe details.pe-gmais summary{font-size:10.5px}
+#pane-pe .pe-g-dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;
+  margin:0 0 8px;font-size:11px}
+#pane-pe .pe-g-dl dt{color:var(--ink4)}
+#pane-pe .pe-g-dl dd{margin:0;color:var(--ink2)}
+#pane-pe .pe-g-fonte{margin:0 0 6px;font-size:10.5px;line-height:1.5;
+  color:var(--ink4)}
+#pane-pe .pe-g-fonte b{color:var(--ink3)}
+/* ⚠️ `1 / -1` E NÃO `span 2`. Com sete cartões o span tapava o buraco de duas
+   colunas da última fila; com seis a fila fecha sozinha, e o span deixaria um
+   vão à direita da legenda. `1/-1` é "da primeira à última coluna", então ele
+   acerta qualquer contagem de cartões e os três pontos de quebra sem ninguém
+   ter de recontar — que é o mesmo motivo de o título contar `K.length` em vez
+   de dizer "sete". */
+#pane-pe .pe-gg>.pe-legc{grid-column:1 / -1}
+
+/* ── gráficos ────────────────────────────────────────────────────────────── */
+#pane-pe .pe-svg{width:100%;height:auto;display:block}
+#pane-pe .pe-ba{font-size:10.5px;fill:var(--ink4);text-anchor:middle}
+#pane-pe .pe-ref{font-size:10px;fill:#6C8794}
+#pane-pe .pe-leg{display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 10px;
+  font-size:11.5px;color:var(--ink3)}
+#pane-pe .pe-leg i{display:inline-block;width:11px;height:11px;border-radius:2px;
+  margin-right:5px;vertical-align:-1px}
+#pane-pe .pe-leg i.tracejada{height:0;border-top:2px dashed #6C8794;background:none;
+  border-radius:0;vertical-align:3px}
+/* a legenda de cor, uma entrada por COR — nunca uma por rótulo */
+#pane-pe .pe-cores{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px}
+@media(max-width:900px){#pane-pe .pe-cores{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){#pane-pe .pe-cores{grid-template-columns:1fr}}
+#pane-pe .pe-cor{display:grid;grid-template-columns:12px 1fr;gap:3px 8px;
+  align-items:baseline}
+#pane-pe .pe-cor i{width:11px;height:11px;border-radius:2px;display:block;
+  margin-top:3px}
+#pane-pe .pe-cor b{font-size:11.5px;color:var(--ink2);font-weight:600}
+#pane-pe .pe-cor span{grid-column:2;font-size:10.5px;line-height:1.5;
+  color:var(--ink4)}
+
+/* ── tabelas ─────────────────────────────────────────────────────────────── */
+#pane-pe table.pe-tbl{font-size:12px}
+#pane-pe table.pe-tbl td{padding:6px 8px}
+#pane-pe table.pe-tbl th.pe-real{color:#2E7D32}
+#pane-pe table.pe-tbl small{display:block;font-size:10.5px;color:var(--ink4);
+  font-weight:400;margin-top:1px}
+#pane-pe .pe-just{max-width:300px;color:var(--ink3);font-size:11px}
+#pane-pe table.pe-fom{width:100%}
+#pane-pe table.pe-fom td{padding:4px 6px;font-size:12px}
+#pane-pe .pe-nd{color:var(--ink4)}
+
+/* ── siglas explicadas ───────────────────────────────────────────────────── */
+#pane-pe abbr.pe-sig{border-bottom:1px dotted var(--ink4);cursor:help;
+  text-decoration:none}
+
+/* ── recolhíveis ─────────────────────────────────────────────────────────── */
+#pane-pe details.pe-fold summary{cursor:pointer;font-size:12px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);
+  list-style:none;display:flex;align-items:baseline;gap:9px;padding:2px 0}
+#pane-pe details.pe-fold summary::-webkit-details-marker{display:none}
+#pane-pe details.pe-fold summary::before{content:'▶';font-size:9px;
+  color:var(--ink4);transition:transform .12s}
+#pane-pe details.pe-fold[open] summary::before{transform:rotate(90deg)}
+#pane-pe details.pe-fold summary span{text-transform:none;letter-spacing:0;
+  font-weight:400;color:var(--ink4);font-size:11px}
+#pane-pe .pe-fold-c{margin-top:12px;padding-top:12px;
+  border-top:1px solid var(--line2)}
+
+/* a pastilha de situação: a cor vem do render, numa variável — situação nova é
+   uma linha no `PE_SIT`, não um bloco de CSS */
+#pane-pe .pe-st{display:inline-block;padding:2px 9px;border-radius:9px;
+  font-size:11px;font-weight:600;white-space:nowrap;
+  background:color-mix(in srgb,var(--s,#9E9E9E) 14%,transparent);
+  color:var(--s,#9E9E9E)}
+/* ⚠️ A TARJA "META INFORMADA" NÃO É UMA SITUAÇÃO, e por isso não tem cor: ela
+   não entra na legenda, e dar-lhe cor própria seria exatamente a cor sem
+   significado declarado que esta subaba evita. É contorno, não preenchimento. */
+#pane-pe .pe-st.pe-inf{background:none;border:1px dashed var(--ink4);
+  color:var(--ink4);font-weight:500;cursor:help}
+
+/* o "?" que abre a premissa — mesma ideia do sublinhado pontilhado do resto
+   do painel: diz que há mais, sem gastar linha */
+#pane-pe .pe-prem{display:inline-block;width:14px;height:14px;line-height:14px;
+  text-align:center;border-radius:50%;background:var(--track);color:var(--ink4);
+  font-size:9px;font-style:normal;font-weight:700;margin-left:5px;cursor:help;
+  vertical-align:1px}
+
+/* ── fórmulas e projeção ─────────────────────────────────────────────────── */
+#pane-pe .pe-form table{width:100%}
+#pane-pe .pe-form td{padding:7px 9px;font-size:12px;vertical-align:top;
+  border-bottom:1px solid var(--line2)}
+#pane-pe .pe-form tr:last-child td{border-bottom:none}
+#pane-pe .pe-form code,#pane-pe .vazio code{background:var(--track);
+  padding:2px 6px;border-radius:4px;font-size:11.5px}
+#pane-pe .pe-form code{white-space:nowrap}
+#pane-pe .pe-proj-g{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  margin-bottom:10px}
+@media(max-width:900px){#pane-pe .pe-proj-g{grid-template-columns:1fr}}
+#pane-pe .pe-proj-g>div{background:var(--soft);border-radius:6px;padding:9px 11px}
+#pane-pe .pe-proj-g span{display:block;font-size:10px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink4)}
+#pane-pe .pe-proj-g b{display:block;font-size:17px;font-weight:600;margin:2px 0 1px}
+#pane-pe .pe-proj-g b.alvo{color:var(--or)}
+#pane-pe .pe-proj-g i{font-style:normal;font-size:10.5px;color:var(--ink4)}

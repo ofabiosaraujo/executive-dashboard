@@ -1,0 +1,599 @@
+{
+ "meta": {
+  "ano": 2026,
+  "geradoEm": "02/12/2026",
+  "base": "C:\\Documents\\Report\\Dashboard Executivo DEMO Manaus\\Base de Dados",
+  "oQueE": "Mencionou que as atividades ficaram repetitivas e buscou novos desafios. Levantamento de requisitos concluído; estimativa em revisão.",
+  "pontos": 32,
+  "meses": 5
+ },
+ "pontos": [
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20260824.xlsx",
+   "semana": "Semana 34",
+   "data": "2026-08-24",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 105.761538,
+     "outlook": 0
+    },
+    "2027": {
+     "ytd": 35.001022,
+     "outlook": 42.158295
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20260828.xlsx",
+   "semana": "Semana 35",
+   "data": "2026-08-28",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 106.47137,
+     "outlook": 108.129203
+    },
+    "2027": {
+     "ytd": 37.628253,
+     "outlook": 44.08333
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20260903.xlsx",
+   "semana": "Semana 36",
+   "data": "2026-09-03",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 106.380389,
+     "outlook": 107.694141
+    },
+    "2027": {
+     "ytd": 38.588351,
+     "outlook": 46.165811
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20260915.xlsx",
+   "semana": "Semana 38",
+   "data": "2026-09-15",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 106.367519,
+     "outlook": 105.833178
+    },
+    "2027": {
+     "ytd": 42.994634,
+     "outlook": 51.587308
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20260916.xlsx",
+   "semana": "Semana 38",
+   "data": "2026-09-16",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 106.367524,
+     "outlook": 107.549677
+    },
+    "2027": {
+     "ytd": 43.417923,
+     "outlook": 50.105154
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20260919.xlsx",
+   "semana": "Semana 39",
+   "data": "2026-09-19",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 106.444041,
+     "outlook": 107.583237
+    },
+    "2027": {
+     "ytd": 43.748204,
+     "outlook": 51.22645
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20260924.xlsx",
+   "semana": "Semana 40",
+   "data": "2026-09-24",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 106.444041,
+     "outlook": 107.583237
+    },
+    "2027": {
+     "ytd": 43.748204,
+     "outlook": 51.22645
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261001.xlsx",
+   "semana": "Semana 41",
+   "data": "2026-10-01",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 107.544928,
+     "outlook": 107.552646
+    },
+    "2027": {
+     "ytd": 47.695353,
+     "outlook": 47.780246
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261005.xlsx",
+   "semana": "Semana 41",
+   "data": "2026-10-05",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 107.94722,
+     "outlook": 107.954937
+    },
+    "2027": {
+     "ytd": 47.519305,
+     "outlook": 47.604198
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261006.xlsx",
+   "semana": "Semana 41",
+   "data": "2026-10-06",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 107.94722,
+     "outlook": 107.954937
+    },
+    "2027": {
+     "ytd": 47.519305,
+     "outlook": 47.604198
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261008.xlsx",
+   "semana": "Semana 42",
+   "data": "2026-10-08",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 107.439493,
+     "outlook": 107.71627
+    },
+    "2027": {
+     "ytd": 46.61791,
+     "outlook": 49.315952
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261014.xlsx",
+   "semana": "Semana 42",
+   "data": "2026-10-14",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 107.176018,
+     "outlook": 107.236005
+    },
+    "2027": {
+     "ytd": 47.380055,
+     "outlook": 47.742898
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261016.xlsx",
+   "semana": "Semana 43",
+   "data": "2026-10-16",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 107.310617,
+     "outlook": 107.370604
+    },
+    "2027": {
+     "ytd": 47.302851,
+     "outlook": 51.284209
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261019.xlsx",
+   "semana": "Semana 43",
+   "data": "2026-10-19",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 107.313953,
+     "outlook": 107.373939
+    },
+    "2027": {
+     "ytd": 47.273175,
+     "outlook": 51.254533
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261022.xlsx",
+   "semana": "Semana 43",
+   "data": "2026-10-22",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 107.221809,
+     "outlook": 107.25278
+    },
+    "2027": {
+     "ytd": 47.575075,
+     "outlook": 51.585448
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261023.xlsx",
+   "semana": "Semana 43",
+   "data": "2026-10-23",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 107.221809,
+     "outlook": 107.25278
+    },
+    "2027": {
+     "ytd": 47.575075,
+     "outlook": 51.585448
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261028.xlsx",
+   "semana": "Semana 44",
+   "data": "2026-10-28",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 107.363323,
+     "outlook": 107.363323
+    },
+    "2027": {
+     "ytd": 47.705842,
+     "outlook": 47.840505
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261103.xlsx",
+   "semana": "Semana 45",
+   "data": "2026-11-03",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 107.288618,
+     "outlook": 107.288618
+    },
+    "2027": {
+     "ytd": 47.864321,
+     "outlook": 47.998984
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261106.xlsx",
+   "semana": "Semana 45",
+   "data": "2026-11-06",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 106.613254,
+     "outlook": 106.807028
+    },
+    "2027": {
+     "ytd": 48.564894,
+     "outlook": 50.282642
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261109.xlsx",
+   "semana": "Semana 46",
+   "data": "2026-11-09",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 106.613254,
+     "outlook": 106.807028
+    },
+    "2027": {
+     "ytd": 48.564894,
+     "outlook": 50.282642
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261110.xlsx",
+   "semana": "Semana 46",
+   "data": "2026-11-10",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 107.169376,
+     "outlook": 107.352481
+    },
+    "2027": {
+     "ytd": 50.850497,
+     "outlook": 52.473152
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261111.xlsx",
+   "semana": "Semana 46",
+   "data": "2026-11-11",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 107.096977,
+     "outlook": 107.201073
+    },
+    "2027": {
+     "ytd": 51.085208,
+     "outlook": 52.147281
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261113.xlsx",
+   "semana": "Semana 46",
+   "data": "2026-11-13",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 106.937791,
+     "outlook": 107.041887
+    },
+    "2027": {
+     "ytd": 51.00002,
+     "outlook": 52.062093
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261116.xlsx",
+   "semana": "Semana 47",
+   "data": "2026-11-16",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 107.002932,
+     "outlook": 107.107028
+    },
+    "2027": {
+     "ytd": 51.144044,
+     "outlook": 52.206118
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261119.xlsx",
+   "semana": "Semana 47",
+   "data": "2026-11-19",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 105.555772,
+     "outlook": 105.694038
+    },
+    "2027": {
+     "ytd": 50.431051,
+     "outlook": 51.235132
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261123.xlsx",
+   "semana": "Semana 48",
+   "data": "2026-11-23",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 106.669261,
+     "outlook": 106.807528
+    },
+    "2027": {
+     "ytd": 50.28544,
+     "outlook": 54.298702
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261124.xlsx",
+   "semana": "Semana 48",
+   "data": "2026-11-24",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 106.669261,
+     "outlook": 106.807528
+    },
+    "2027": {
+     "ytd": 50.28544,
+     "outlook": 54.298702
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261125.xlsx",
+   "semana": "Semana 48",
+   "data": "2026-11-25",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 106.63496,
+     "outlook": 106.63496
+    },
+    "2027": {
+     "ytd": 50.184466,
+     "outlook": 54.841749
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261127.xlsx",
+   "semana": "Semana 48",
+   "data": "2026-11-27",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 106.58437,
+     "outlook": 106.58437
+    },
+    "2027": {
+     "ytd": 50.43598,
+     "outlook": 59.983261
+    }
+   }
+  },
+  {
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261130.xlsx",
+   "semana": "Semana 49",
+   "data": "2026-11-30",
+   "target": 108.612,
+   "anos": {
+    "2026": {
+     "ytd": 106.58437,
+     "outlook": 106.58437
+    },
+    "2027": {
+     "ytd": 50.43598,
+     "outlook": 59.983261
+    }
+   }
+  },
+  {
+   "arquivo": "PEL Manaus cubo 20261201.csv",
+   "semana": "Semana 49",
+   "data": "2026-12-01",
+   "target": 108.612,
+   "anos": {
+    "2022": {
+     "ytd": 69.281845,
+     "outlook": 69.281845
+    },
+    "2023": {
+     "ytd": 100.250555,
+     "outlook": 100.250555
+    },
+    "2024": {
+     "ytd": 98.735284,
+     "outlook": 98.735284
+    },
+    "2025": {
+     "ytd": 106.886734,
+     "outlook": 106.886734
+    },
+    "2026": {
+     "ytd": 106.562979,
+     "outlook": 106.562979
+    },
+    "2027": {
+     "ytd": 50.446812,
+     "outlook": 60.530541
+    }
+   }
+  },
+  {
+   "arquivo": "PEL Manaus cubo 20261202.csv",
+   "semana": "Semana 49",
+   "data": "2026-12-02",
+   "target": 108.612,
+   "anos": {
+    "2022": {
+     "ytd": 69.281845,
+     "outlook": 69.281845
+    },
+    "2023": {
+     "ytd": 100.250555,
+     "outlook": 100.250555
+    },
+    "2024": {
+     "ytd": 98.735284,
+     "outlook": 98.735284
+    },
+    "2025": {
+     "ytd": 106.886734,
+     "outlook": 106.886734
+    },
+    "2026": {
+     "ytd": 106.527583,
+     "outlook": 106.527583
+    },
+    "2027": {
+     "ytd": 53.283283,
+     "outlook": 65.072915
+    }
+   }
+  }
+ ],
+ "mensal": [
+  {
+   "mes": "2026-08",
+   "data": "2026-08-28",
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20260828.xlsx",
+   "ytd": 106.47137,
+   "outlook": 108.129203,
+   "target": 108.612
+  },
+  {
+   "mes": "2026-09",
+   "data": "2026-09-24",
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20260924.xlsx",
+   "ytd": 106.444041,
+   "outlook": 107.583237,
+   "target": 108.612
+  },
+  {
+   "mes": "2026-10",
+   "data": "2026-10-28",
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261028.xlsx",
+   "ytd": 107.363323,
+   "outlook": 107.363323,
+   "target": 108.612
+  },
+  {
+   "mes": "2026-11",
+   "data": "2026-11-30",
+   "arquivo": "MANAUS PROJETOS OPORTUNIDADES 20261130.xlsx",
+   "ytd": 106.58437,
+   "outlook": 106.58437,
+   "target": 108.612
+  },
+  {
+   "mes": "2026-12",
+   "data": "2026-12-02",
+   "arquivo": "PEL Manaus cubo 20261202.csv",
+   "ytd": 106.527583,
+   "outlook": 106.527583,
+   "target": 108.612
+  }
+ ],
+ "falhas": []
+}

@@ -1,0 +1,1912 @@
+<title>Dashboard Executivo - Demo</title>
+<style>
+/* Poppins embutida em woff2 — nada de CDN, para a fonte ser a mesma offline
+   e atrás de proxy corporativo.
+   ⚠️ SÓ 400/500/700 ESTÃO EMBUTIDOS — falta o 600, que o CSS já usa em vário
+   lugar (sai como negrito sintético do navegador até alguém convertê-lo).
+   O handoff do Design System (demo-dashboard-design-system/dashboard-
+   handoff/fonts/Poppins-SemiBold.ttf) tem o arquivo; falta convertê-lo para
+   woff2 (precisa de fonttools+brotli, que esta sessão não pôde instalar) e
+   embutir como uma quarta @font-face aqui. Embutir o .ttf cru em vez de
+   converter infla o arquivo em ~200 KB para um ganho cosmético — por isso
+   não foi feito sem perguntar. */
+__FONTS__
+__DRH_CSS__
+__PE_CSS__
+__INFRA_CSS__
+:root{
+  /* ═══ DEMO — tokens do Design System oficial ═══════════════════════
+     Fonte: demo-dashboard-design-system/dashboard-handoff/
+     demo-tokens.css. Valores literais só aqui; o resto do arquivo lê
+     por var(), direto ou pelos nomes de sempre do painel (logo abaixo). */
+  --brand-primary:#f18b21; --brand-primary-text:#b56819;
+  --brand-deep:#0f124a; --success:#173609; --brand-gray:#717271;
+  --brand-terracotta:#b33e14; --brand-pink:#b0176b;
+  --support-green-light:#a4c496; --support-pink-light:#c477a2;
+  --support-lilac:#9597d3; --support-salmon:#de9375;
+  --surface-page:#f5f5f5; --surface-card:#ffffff; --surface-box:#f7f6f4;
+  --surface-muted:#f2f2ef; --surface-accent-soft:#fdf1e4;
+  --border:#e2e2de; --border-soft:#e4e4de;
+  --text-secondary:#4a4a4a; --text-tertiary:#717271; --text-faint:#6c6c66;
+  --radius-sm:8px; --radius-md:16px; --radius-lg:24px; --radius-pill:999px;
+  --shadow-card:0 1px 2px rgba(42,42,40,.06),0 8px 24px rgba(42,42,40,.08);
+  --focus-ring:var(--brand-primary);
+
+  /* ═══ os nomes de sempre do painel, agora apontando pros tokens acima ═══
+     Centenas de seletores abaixo leem var(--or)/var(--ink2)/var(--line)…
+     — repontar aqui pinta o painel inteiro sem reescrever cada um. */
+  --or:var(--brand-primary);
+  --ink:#2a2a2a; --ink2:var(--text-secondary); --ink3:var(--text-tertiary); --ink4:var(--text-faint);
+  --line:var(--border); --line2:var(--border-soft); --track:var(--surface-muted);
+  --soft:var(--surface-box); --tint:var(--surface-accent-soft);
+
+  /* ═══ cores de NEGÓCIO — intocadas nesta rodada ═══════════════════════
+     Planejado/Outlook/Realizado, pos/neg, ok/risk/amber: significado
+     documentado e, em alguns casos, testado. Ver o plano do design system
+     (seção "O que NÃO muda") antes de tocar qualquer uma destas. */
+  --s-plan:#1565C0; --s-out:var(--or); --s-real:#2E7D32;
+  --pos:#BF360C; --neg:#1565C0;
+  --ok:#2E7D32; --risk:#B71C1C; --red:#E53935; --amber:#FB8C00;
+  /* INFRA · contrato vencido — herdado do hex exato da planilha de origem, o
+     único caso em que reusar o literal agrega (permite comparar visualmente
+     painel × planilha neste estado específico) */
+  --vencido:#7030A0;
+
+  /* identidade de entidade (decorativa, sem status) — paleta do Design
+     System: marca + apoio. --brand-terracotta fica de fora de propósito —
+     o manual a reserva só ao degradê/duotone de fotos de capa. */
+  --e1:var(--brand-deep); --e2:var(--or); --e3:var(--brand-gray); --e4:var(--brand-pink); --e5:var(--support-green-light);
+  /* cauda residual, do maior para o menor */
+  --n1:var(--support-pink-light); --n2:var(--support-lilac); --n3:var(--support-salmon);
+}
+/* pilha de fonte do Design System oficial da DEMO (demo-tokens.css
+   --font-sans): Poppins local, Arial como fallback — sem fonte de sistema no
+   meio, que divergia de telas sem Poppins instalada localmente (ela só
+   existe embutida no HTML, nunca no SO de quem abre o painel). */
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',Arial,sans-serif}
+body{background:var(--surface-page);color:var(--ink);padding:12px;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+/* o cartão branco ocupa a tela inteira mesmo quando a aba é curta: antes a
+   faixa cinza do fundo aparecia embaixo da home, que é a aba mais curta de
+   todas. Conteúdo maior que a tela continua crescendo (min-height, não height). */
+/* ⚠️ `overflow:clip`, NÃO `hidden`. O `hidden` faz deste elemento um CONTAINER
+   DE ROLAGEM, e todo `position:sticky` lá dentro passa a grudar em relação a
+   ele — que nunca rola, porque quem rola é a página. O resultado é um sticky
+   que simplesmente não cola, sem erro nenhum (a barra de filtros do DRH,
+   08/10/2026). O `clip` corta igual, nos dois eixos, sem criar o container.
+   Se um dia precisar voltar ao `hidden`, a barra do DRH perde o sticky junto. */
+#dash-wrapper{max-width:1600px;margin:0 auto;background:var(--surface-card);border-radius:var(--radius-md);overflow:clip;box-shadow:var(--shadow-card);
+  min-height:calc(100vh - 24px);display:flex;flex-direction:column}
+
+/* ---------- top bar ---------- */
+/* ⚠️ Design System DEMO (19/11/2026, pedido do Fábio): a barra do topo
+   segue a intranet oficial (intranet.example.org) — fundo --brand-deep
+   (o mesmo azul-marinho da barra de lá), não mais branco. A logo do painel
+   É MANTIDA (a intranet não usa a logo completa, só um monograma — mas o
+   Fábio pediu explicitamente para manter a nossa). */
+.top-bar{background:var(--brand-deep);padding:12px 20px 0}
+.top-bar-inner{display:flex;align-items:center;justify-content:space-between;gap:16px}
+/* 57px é o mínimo do manual de marca; 38px não cumpria.
+   ⚠️ `logo_small.txt` É A VERSÃO NEGATIVA (24/11/2026). O manual só tem a
+   positiva (texto cinza), que sobre o --brand-deep da barra ficava ilegível
+   e ganhava uma placa branca própria — o Fábio achou a placa amadora. Não
+   existe negativa pronta em lugar nenhum (nem no projeto, nem no handoff do
+   design system novo): esta foi GERADA a partir da positiva, recolorindo só
+   os pixels em cinza puro (R≈G≈B) para branco e preservando o alpha — o
+   arco é a única cor que não é cinza e por isso não foi tocado. Troquei o
+   arquivo, não criei um segundo: só há um lugar que o usa (`.top-logo`), e
+   duas versões conviveriam até a primeira divergir da marca sem ninguém
+   notar. Sem placa, a logo respira direto no --brand-deep. */
+.top-logo img{height:57px;display:block;flex-shrink:0}
+.top-logo{display:flex;align-items:center;padding:6px 0}
+.top-title{font-size:22px;font-weight:700;color:#fff;text-align:center;flex:1;line-height:1.2}
+.top-title span{display:block;font-size:12px;font-weight:500;color:rgba(255,255,255,.65);margin-top:2px}
+.sprint-badge{border:1px solid var(--or);color:var(--or);font-size:13px;padding:3px 12px;border-radius:var(--radius-pill);white-space:nowrap;flex-shrink:0;font-weight:500}
+/* ⚠️ TOQUE SUTIL DE AMAZÔNIA (pedido do Fábio): a linha deixa de ser laranja
+   pura e ganha uma cauda verde — a mesma dupla que a própria intranet usa
+   para ESG/sustentabilidade (banner "ESG", card do Relatório de
+   Sustentabilidade). É decoração, não status: não compete com nenhuma cor
+   de negócio do painel. */
+.orange-line{height:3px;background:linear-gradient(90deg,var(--or) 0%,var(--or) 82%,var(--support-green-light) 100%);margin:10px 0 0}
+.top-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.btn-dl{display:inline-flex;align-items:center;gap:7px;font-family:inherit;font-size:13px;font-weight:600;
+  color:#fff;background:var(--or);border:1px solid var(--or);border-radius:var(--radius-md);padding:6px 15px;
+  cursor:pointer;white-space:nowrap;transition:filter .15s,box-shadow .15s}
+.btn-dl:hover{filter:brightness(.94);box-shadow:0 2px 8px rgba(247,148,29,.35)}
+.btn-dl:active{filter:brightness(.88)}
+/* o "Sair" do login Demo: contorno, não preenchimento — ele não é a ação
+   que alguém veio fazer, e um segundo botão laranja disputaria o clique com o
+   download, que é. Só aparece quando o painel está atrás do proxy.
+   Cores claras porque a barra agora é escura (--brand-deep). */
+.btn-sair{display:inline-flex;align-items:center;font-family:inherit;font-size:12px;
+  font-weight:600;color:rgba(255,255,255,.75);background:none;border:1px solid rgba(255,255,255,.3);
+  border-radius:var(--radius-md);padding:6px 13px;cursor:pointer;white-space:nowrap;
+  text-decoration:none;transition:border-color .15s,color .15s}
+.btn-sair:hover{border-color:#fff;color:#fff}
+.btn-dl:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.btn-dl[disabled]{opacity:.6;cursor:default;filter:none;box-shadow:none}
+
+/* ---------- tabs ---------- */
+/* As abas moram na mesma barra escura da intranet: texto claro, e a ativa
+   ganha um "chip" translúcido por trás — não mais um retângulo branco. */
+.nav-tabs{background:var(--brand-deep);display:flex;padding:0 16px;overflow-x:auto;scrollbar-width:none;border-bottom:1.5px solid var(--or)}
+.nav-tabs::-webkit-scrollbar{display:none}
+.tab-btn{background:none;border:none;color:rgba(255,255,255,.68);cursor:pointer;padding:10px 16px;font-size:13px;
+  font-family:inherit;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1.5px;
+  border-radius:var(--radius-sm) var(--radius-sm) 0 0;transition:all .15s}
+.tab-btn:hover{color:#fff;background:rgba(255,255,255,.08)}
+.tab-btn.active{color:#fff;border-bottom-color:var(--or);font-weight:600;background:rgba(255,255,255,.14)}
+.tab-btn:focus-visible{outline:2px solid var(--or);outline-offset:-2px}
+
+/* ---------- content ---------- */
+.content{background:#fff;padding:16px;flex:1;display:flex;flex-direction:column}
+.pane{display:none}.pane.on{display:block;flex:1}
+.pane-intro{margin:0 0 16px;padding-left:10px;border-left:4px solid var(--or)}
+.pane-intro h2{font-size:15px;font-weight:700;color:var(--ink);line-height:1.3}
+.pane-intro p{font-size:12px;color:var(--ink4);margin-top:3px;line-height:1.5}
+
+/* seções internas de uma aba */
+.sec-h2{margin:0 0 12px;padding-left:10px;border-left:4px solid var(--or)}
+.sec-h2 h3{font-size:16px;font-weight:700;color:var(--ink);line-height:1.25}
+.sec-h2 p{font-size:12px;color:var(--ink4);margin-top:2px;line-height:1.5}
+.sec-h2.sp{margin-top:26px}
+
+/* ---------- section titles + cards ---------- */
+/* .sec-title é o "eyebrow" do manual: rótulo antes do título, maiúsculas,
+   espaçado, em --brand-primary-text (nunca o laranja puro, que é X:1 de
+   contraste sobre branco — fino demais pra texto pequeno). */
+.sec-title{font-size:12px;font-weight:700;color:var(--brand-primary-text);text-transform:uppercase;letter-spacing:.08em;
+  margin:0 0 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sec-title.sp{margin-top:16px}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--line2)}
+/* em tela estreita a tag de números não cabe ao lado do título e era cortada:
+   ela passa para a linha de baixo, e a régua fica só na primeira */
+/* ⚠️ AS CAIXAS DE FILTRO DA SEÇÃO FICAM NA DIREITA (Fábio, 08/10/2026), e isso
+   é `order`, não `margin-left:auto`. A régua do título é um `::after` com
+   `flex:1` que vem depois de todos os filhos: com a margem automática as caixas
+   colavam no último rótulo e a régua ia parar à direita delas. Pondo a régua em
+   `order:2` e as caixas em `order:3`, é a régua que empurra — e as caixas
+   encostam na borda, com a régua inteira à vista.
+   O `margin-left:0` precisa de ID + duas classes para vencer o
+   `#pane-drh .cx-locais{margin-left:auto}` lá embaixo; com a margem automática
+   sobrando, ela comeria o espaço antes do `flex-grow` e a régua sumiria. */
+.sec-title::after{order:2}
+#pane-drh .sec-title .cx-locais{order:3;margin-left:0}
+/* ⚠️ O SELETOR DE EXERCÍCIO VAI DEPOIS DA RÉGUA, pelo mesmo motivo das caixas
+   de filtro do DRH logo acima: a régua é um `::after` com `flex:1` que vem
+   depois de todos os filhos, então sem `order` ela sairia à esquerda dos botões
+   e o título ficaria colado neles. Régua em `order:2`, botões em `order:3`. */
+.sec-title .anos-sel{order:3;display:inline-flex;gap:0;flex-shrink:0;
+  border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.sec-title .ano-b{font:inherit;font-size:11px;font-weight:700;letter-spacing:.4px;
+  padding:3px 11px;border:0;background:none;color:var(--ink3);cursor:pointer;
+  font-variant-numeric:tabular-nums;line-height:1.5}
+.sec-title .ano-b + .ano-b{border-left:1px solid var(--line)}
+.sec-title .ano-b:hover{background:var(--bg2,#f6f6f6);color:var(--ink2)}
+.sec-title .ano-b.on{background:var(--or);color:#fff}
+/* dentro do painel do DRH o cabeçalho dobrável divide a linha com as caixas de
+   filtro da seção; `.sec-title.fold` é `display:block` lá em cima, e em bloco a
+   caixa cairia para a linha de baixo, longe do título a que pertence */
+#pane-drh .sec-title.fold{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#pane-drh .sec-title.fold .fold-h{width:auto;flex:1 1 auto;min-width:0}
+#pane-drh .sec-title.fold .cx-locais{order:0;margin-left:0;flex-shrink:0}
+/* ⚠️ O CABEÇALHO RECOLHÍVEL É DELINEADO, "tipo um botão" (Fábio, 14/10/2026).
+   Sem moldura ele era uma linha de texto com uma seta — e seta pequena ao lado
+   de um título que já é maiúsculo espaçado não se lê como "clique aqui". A
+   moldura é o que diz que a linha inteira é clicável. */
+#pane-drh .sec-title.fold .fold-h{border:1px solid var(--linha);border-radius:6px;
+  background:var(--papel);padding:9px 13px;transition:border-color .15s,background .15s}
+#pane-drh .sec-title.fold .fold-h:hover{border-color:var(--laranja);
+  background:var(--creme)}
+#pane-drh .sec-title.fold .fold-h:focus-visible{outline:2px solid var(--laranja);
+  outline-offset:1px}
+/* aberto, ele vira o topo do bloco: a borda de baixo sai para emendar com o
+   conteúdo, em vez de desenhar duas molduras encostadas */
+#pane-drh .sec-title.fold .fold-h[aria-expanded="true"]{border-color:var(--laranja);
+  background:var(--creme)}
+#pane-drh .sec-title.fold .fold-h .dica{margin-left:auto}
+@media (max-width:700px){
+  .sec-title .nn-tag{margin-left:0;flex-basis:100%;order:3}
+  .sec-title::after{order:2}
+  #pane-drh .sec-title .cx-locais{flex-basis:100%;order:4;justify-content:flex-start}
+}
+/* divisor de seção: mesmo estilo, tinta cheia, para não competir com os rótulos de gráfico */
+.sec-title.major{color:var(--ink);font-size:12.5px}
+.sec-title.major::after{background:var(--line)}
+.sec-title.major.sp{margin-top:26px}
+.odot{width:7px;height:7px;border-radius:50%;background:var(--or);flex-shrink:0}
+.card{background:var(--surface-card);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px;margin-bottom:14px}
+/* ⚠️ SEM `max-width` AQUI, e nas outras classes de texto do painel.
+   Estas notas tinham teto em `ch` (96ch, 100ch, 78ch…), que a 12px dá uns
+   610–755px: num card de 1500px o texto quebrava no meio e sobrava metade da
+   largura vazia ao lado. O Fábio apontou no texto da Contoso (DGR) em
+   23/09/2026, e o mesmo valia para todas as outras. A medida longa é o preço,
+   e é o que ele pediu: nota de rodapé aqui se lê em diagonal, não em prosa. */
+.card-note{font-size:12px;color:var(--ink4);line-height:1.5;margin:-2px 0 10px}
+.card-note b{color:var(--ink2);font-weight:600}
+.two-col{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+.two-col.wide{grid-template-columns:repeat(auto-fit,minmax(400px,1fr))}
+.two-col>div{display:flex;flex-direction:column;min-width:0}
+.two-col>div>.card{flex:1}
+/* card cujo conteúdo não cresce com a altura (a pizza tem tamanho próprio):
+   quando a grade o estica para acompanhar a coluna vizinha, a folga fica
+   dividida em cima e embaixo em vez de toda no rodapé */
+.card.mid{display:flex;flex-direction:column;justify-content:center}
+
+/* ---------- metric cards ---------- */
+.metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(184px,1fr));gap:10px;margin-bottom:14px}
+.metrics-grid.three{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+/* com textos de alturas diferentes, a barra de cada cartão desalinhava */
+.metrics-grid.three .mcard{display:flex;flex-direction:column}
+.metrics-grid.three .mcard .meter{margin-top:auto}
+/* ⚠️ CARTÃO VAZIO POR DENTRO (Fábio, 03/10/2026): "fica muito espaço vazio".
+   Eram duas causas, e as duas valem para o painel inteiro:
+   1. o conteúdo ficava colado no TOPO de um cartão que a grade estica até a
+      altura do vizinho mais alto — por isso o `flex` + `justify-content:center`;
+   2. o corpo era pequeno demais para o espaço que o cartão ocupa.
+   O número subiu ~15% e o rótulo e a nota acompanharam. Mexer aqui mexe em todas
+   as abas: depois de mudar, `node testes/audit.js` acusa estouro de largura. */
+.mcard{background:var(--soft);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;min-width:0;
+       display:flex;flex-direction:column;justify-content:center}
+/* ⚠️ REVERTIDO (19/11/2026, pedido do Fábio): o manual manda número grande em
+   card usar --brand-primary-text, mas na tela isso apaga o número — é
+   justamente o único laranja que aparece em CADA aba do painel, e apagado ele
+   lê como "sem vida". Fica --or (o laranja cheio da marca). */
+.mcard .mv{font-size:30px;font-weight:700;color:var(--or);line-height:1.12;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.mcard .ml{font-size:13.5px;color:var(--ink4);margin-top:4px;line-height:1.3}
+.mcard .mx{font-size:12px;color:var(--ink3);margin-top:7px;line-height:1.45}
+/* o medidor é rodapé do cartão: com o conteúdo centrado ele subiria junto */
+.mcard .meter{margin-top:auto}
+.mcard .ml+.meter,.mcard .mx+.meter{margin-top:10px}
+.mcard .mx b{color:var(--ink2);font-weight:600}
+.mcard.lead{border-left:3px solid var(--or);background:var(--tint)}
+.mcard.lead .mv{font-size:40px}
+.mcard .mv.neutral{color:var(--ink)}
+.mcard .mv.diff-pos{color:var(--pos)}
+.mcard .mv.diff-neg{color:var(--neg)}
+.mcard .mv.pend{color:#c8c8c8;font-size:30px}
+.mcard.pending{background:repeating-linear-gradient(135deg,#fafafa,#fafafa 7px,#f4f4f4 7px,#f4f4f4 14px);border-style:dashed}
+.pendtag{display:inline-block;font-size:10px;letter-spacing:.5px;text-transform:uppercase;font-weight:700;
+  color:#a08048;background:#FFF8E8;border:1px solid #F0DFBE;border-radius:4px;padding:1px 5px}
+.meter{height:9px;border-radius:3px;background:var(--track);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--or)}
+.meter.g i{background:var(--s-real)}
+
+/* scorecard alto ao lado de um gráfico */
+.sidegrid{display:grid;grid-template-columns:minmax(190px,250px) 1fr;gap:10px;margin-bottom:14px;align-items:stretch}
+.sidegrid>.mcard{display:flex;flex-direction:column;justify-content:center}
+.sidegrid>.mcard .mv{font-size:34px;white-space:nowrap}
+.sidegrid>.card{margin:0}
+
+/* a mesma linha, com uma terceira coluna para o funil de vendas. As três têm a
+   mesma altura (align-items:stretch); a da esquerda empilha três scorecards que
+   se dividem igualmente dentro dela, e a da direita estica o funil. */
+/* A terceira coluna cresceu e a cascata encolheu (pedido do Fábio, 25/09/2026).
+   A cascata tem oito barras mas todas curtas de rótulo; o funil tem rótulo
+   corrido dentro do trapézio e é ele que precisa da largura. */
+.sidegrid3{display:grid;grid-template-columns:minmax(178px,214px) 1fr minmax(320px,420px);
+  gap:10px;margin-bottom:14px;align-items:stretch}
+.sidegrid3>.card{margin:0}
+.scol{display:flex;flex-direction:column;gap:10px;min-width:0}
+.scol>.mcard{flex:1;display:flex;flex-direction:column;justify-content:center;margin:0}
+.scol>.mcard .mv{font-size:27px;white-space:nowrap}
+.scol>.mcard.lead .mv{font-size:31px}
+.scol>.mcard .ml{font-size:11px}
+.scol>.mcard .mx{font-size:10.5px}
+
+/* ── funil de vendas (aba Faturamento) ──────────────────────────────────────
+   Mesma forma do funil da aba de Novos Negócios — trapézios empilhados,
+   quantidade à esquerda e receita à direita —, em coluna estreita. A largura de
+   cada faixa é POSIÇÃO NA JORNADA, nunca o valor: as receitas vão de 0 a 167 e
+   um trapézio proporcional apagaria as faixas de cima. */
+/* o cartão vira coluna flex e o funil ocupa a altura inteira dele: sem isso o
+   desenho ficava com a altura do conteúdo e sobrava o vão que a nota deixou */
+.fv-card{display:flex;flex-direction:column}
+.fv{flex:1;display:flex;flex-direction:column;min-width:0}
+.fv-cab,.fv-pe{display:grid;grid-template-columns:38px 1fr 84px;align-items:center;gap:7px}
+.fv-cab{background:var(--n1);color:#fff;border-radius:5px 5px 0 0;padding:8px 10px;
+  font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.fv-cab span:first-child,.fv-pe span:first-child{text-align:center}
+.fv-cab span:nth-child(2),.fv-pe span:nth-child(2){text-align:center}
+.fv-cab span:last-child,.fv-pe span:last-child{text-align:right}
+.fv-body{flex:1;display:flex;flex-direction:column}
+.fv-row{flex:1;display:grid;grid-template-columns:38px 1fr 84px;align-items:center;gap:7px;
+  min-height:46px;padding:1px 0}
+.fv-q{font-size:18px;font-weight:700;color:var(--ink);text-align:center;line-height:1.1}
+.fv-v{font-size:14px;font-weight:700;color:var(--ink);text-align:right;line-height:1.15;
+  white-space:nowrap}
+.fv-mid{min-width:0;height:100%;display:flex}
+/* sem sombra aqui de propósito: clip-path é aplicado DEPOIS de filter e um
+   drop-shadow sumiria — a mesma pegadinha do funil da aba de Novos Negócios */
+.fv-tr{flex:1;display:flex;align-items:center;justify-content:center;min-height:40px}
+/* o rótulo QUEBRA em vez de vazar: clip-path corta o que passa da borda, e um
+   rótulo cortado pela metade seria número errado em silêncio */
+.fv-tr span{font-size:12px;font-weight:600;color:#fff;text-align:center;line-height:1.15;
+  padding:0 4px;overflow-wrap:break-word}
+.fv-tr span.esc{color:#1a1a1a}
+.fv-pe{background:#F2F4F5;border-radius:0 0 5px 5px;padding:11px 10px;margin-top:4px;
+  font-size:10.5px;font-weight:700;color:var(--ink)}
+/* o uppercase vale só para o rótulo do meio: no valor ele viraria "R$ X MI" */
+.fv-pe span:nth-child(2){letter-spacing:.3px;text-transform:uppercase}
+.fv-pe span:first-child{font-size:17px}
+/* nowrap sempre: sem ele o "mi" quebrava para a linha de baixo quando a coluna
+   apertava, e o rodapé mudava de altura sozinho */
+.fv-pe span:last-child{font-size:14px;white-space:nowrap}
+.fv-nota{margin:8px 0 0;font-size:10px;line-height:1.45;color:var(--ink4);max-width:none}
+.fv-nota b{color:var(--ink3)}
+/* só aparece quando há o que avisar; em dia normal o parágrafo nem é escrito */
+.fv-alerta{color:#BF360C;font-weight:600}
+
+/* grades com card de dupla altura */
+.sgrid{display:grid;gap:10px;margin-bottom:14px;align-items:stretch}
+.sgrid.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sgrid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sgrid .tall{grid-row:span 2;display:flex;flex-direction:column;justify-content:center}
+/* ⚠️ SEM font-size PRÓPRIO (19/11/2026, pedido do Fábio): até aqui `.tall`
+   também mudava o tamanho do número (44px) por cima do que `.mcard.lead .mv`
+   já definia (40px) — duas regras de mesma especificidade competindo pela
+   mesma coisa, e quem ganhava no desktop (a última do arquivo) não era quem
+   ganhava no mobile (abaixo de 900px a ordem se invertia e dava 28px). Isso é
+   exatamente o "sem padrão entre abas" que ele apontou: o card "em pipeline"
+   de Novos Negócios (lead, não tall) saía menor que o "566" do quadro do DRH
+   ou os 4 cartões do INFRA (lead E tall), sem nenhuma razão de leitura — só
+   coincidência de ordem no CSS. `.tall` volta a controlar só o LAYOUT (o
+   cartão ocupar duas linhas da grade); o número usa sempre o tamanho de
+   `.mcard.lead .mv`, em qualquer aba. */
+/* Quadro de pessoal: o cartão grande ocupa a primeira coluna nas duas linhas e
+   os OITO secundários preenchem as quatro colunas restantes — 4 × 2, exatamente.
+   Com `c4` sobrava um terceiro andar assim que Doutorandos e Mestrandos
+   entraram. A primeira coluna é mais larga para o cartão principal continuar
+   sendo o principal. */
+/* Quatro por linha, em duas linhas, com o cartão grande ocupando a coluna 1 nas
+   duas. A ORDEM DA COLUNA pareia o que se lê junto: contrato (CLTs/Estagiários),
+   alocação (diretos/indiretos) e titulação concluída ao lado da em curso. */
+.sgrid.q5{grid-template-columns:1.25fr repeat(4,minmax(0,1fr));gap:8px}
+/* ⚠️ SEM A BARRINHA, O CORPO SOBE DE NOVO (Fábio, 03/10/2026). A barra de 7px
+   ocupava o rodapé do cartão e limitava o texto à metade de cima; com ela fora,
+   o número vai a 32px e o rótulo a 14 — e é o conteúdo, não a barra, que enche
+   o cartão. Se a barra voltar a algum destes cartões, estes tamanhos têm de
+   cair junto, senão o cartão estoura. */
+.sgrid.q5 .mcard{padding:12px 13px}
+.sgrid.q5 .mcard .mv{font-size:32px}
+.sgrid.q5 .mcard .ml{font-size:14px;margin-top:4px}
+.sgrid.q5 .mcard .mx{font-size:12px;margin-top:6px}
+.sgrid.q5 .tall .mv{font-size:68px}
+.sgrid.q5 .tall .ml{font-size:16px}
+.sgrid.q5 .tall .mx{font-size:13px}
+/* ═══ Degradê do laranja DEMO no quadro de pessoal (Fábio, 02/10/2026) ═══
+   Pedido: "o tom mais forte para o mais fraco, da esquerda para a direita".
+   O #F7941D cheio fica na coluna 1 (o cartão grande, com texto branco) e as
+   quatro colunas seguintes recebem o mesmo laranja sobre branco a 26%, 18%,
+   11% e 6%.
+
+   ⚠️ O DEGRADÊ É DA COLUNA, NÃO DO CARTÃO — e é por isso que ele sai de
+   `nth-child` em vez de uma classe no markup. Uma classe viajaria junto com o
+   cartão: no dia em que a ordem dos oito mudasse (já mudou uma vez, quando
+   Doutorandos e Mestrandos entraram), o degradê sairia embaralhado e ninguém
+   perceberia. A posição continua certa sozinha.
+   A grade é o cartão grande + 8 menores, 4 por linha: os filhos 2 e 6 estão na
+   coluna 2, 3 e 7 na coluna 3, e assim por diante. */
+#pane-drh .sgrid.q5>.mcard.lead{background:var(--or);border-color:var(--or);border-left-color:#C06E0B}
+#pane-drh .sgrid.q5>.mcard.lead .mv{color:#fff}
+#pane-drh .sgrid.q5>.mcard.lead .ml{color:#fff}
+#pane-drh .sgrid.q5>.mcard.lead .mx{color:rgba(255,255,255,.9)}
+#pane-drh .sgrid.q5>.mcard.lead .mx b{color:#fff}
+#pane-drh .sgrid.q5>.mcard:nth-child(2),
+#pane-drh .sgrid.q5>.mcard:nth-child(6){background:#FDE3C4;border-color:#F8D0A4}
+#pane-drh .sgrid.q5>.mcard:nth-child(3),
+#pane-drh .sgrid.q5>.mcard:nth-child(7){background:#FDEAD3;border-color:#FADCBB}
+#pane-drh .sgrid.q5>.mcard:nth-child(4),
+#pane-drh .sgrid.q5>.mcard:nth-child(8){background:#FEF1E3;border-color:#FCE7D2}
+#pane-drh .sgrid.q5>.mcard:nth-child(5),
+#pane-drh .sgrid.q5>.mcard:nth-child(9){background:#FEF7EF;border-color:#FDF0E2}
+/* o trilho do medidor some no fundo tingido; escurecer um pouco devolve a
+   leitura de quanto está preenchido */
+#pane-drh .sgrid.q5>.mcard .meter{background:rgba(26,26,26,.07)}
+/* o cartão "n/d" dos indiretos é hachurado: mantém a hachura e não ganha tinta,
+   senão deixa de parecer pendente (e `background:` inline mataria a hachura) */
+#pane-drh .sgrid.q5>.mcard.pending{background:repeating-linear-gradient(135deg,#fafafa,#fafafa 7px,#f4f4f4 7px,#f4f4f4 14px)}
+.sgrid.q5 .meter{height:7px;margin-top:6px}
+@media(max-width:1100px){
+  .sgrid.q5{grid-template-columns:1.25fr repeat(2,minmax(0,1fr))}
+  .sgrid.q5 .tall{grid-row:span 4}
+  /* ⚠️ AQUI A GRADE REFLUI PARA DUAS COLUNAS DE CARTÃO PEQUENO, e o degradê de
+     cinco degraus passaria a pintar fora de ordem: a conferência a 1100px
+     mostrou "Doutores" mais claro que "Estagiários" logo abaixo dele, na mesma
+     coluna. Com duas colunas o degradê tem dois degraus, e quem diz a coluna é
+     a PARIDADE do filho — pares à esquerda, ímpares à direita. O mesmo vale na
+     quebra de 700px, que também deixa dois por linha. */
+  #pane-drh .sgrid.q5>.mcard:not(.lead):not(.pending):nth-child(even){background:#FDE3C4;border-color:#F8D0A4}
+  #pane-drh .sgrid.q5>.mcard:not(.lead):not(.pending):nth-child(odd){background:#FEF1E3;border-color:#FCE7D2}
+}
+@media(max-width:700px){
+  .sgrid.q5{grid-template-columns:1fr 1fr}
+  .sgrid.q5 .tall{grid-row:span 1;grid-column:span 2}
+}
+
+/* ---------- pills / status ---------- */
+/* a FORMA do pill converge pro token (--radius-pill); as CORES de ok/warn/
+   risk/neutral são negócio e não mudam nesta rodada — ver o plano do design
+   system. */
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:var(--radius-pill);white-space:nowrap}
+.pill-ok{background:#E8F5E9;color:var(--ok)}
+.pill-warn{background:#FFF3E0;color:var(--pos)}
+.pill-risk{background:#FFEBEE;color:var(--risk)}
+.pill-neutral{background:var(--track);color:var(--ink3)}
+.diff-pos{color:var(--pos);font-weight:600}
+.diff-neg{color:var(--neg);font-weight:600}
+.diff-ok{color:var(--ok);font-weight:600}
+
+/* ---------- chips de filtro ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;padding:5px 11px;min-height:30px;
+  border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-card);color:var(--ink3);font-family:inherit;transition:all .15s}
+.chip:hover{border-color:var(--or);color:var(--ink2)}
+.chip[aria-pressed="true"]{color:var(--ink);border-color:var(--or);background:var(--tint);font-weight:500}
+.chip .sw{width:7px;height:7px;border-radius:50%;background:#d8d8d8;flex:none}
+.chip[aria-pressed="true"] .sw{background:var(--or)}
+.chip:focus-visible{outline:2px solid var(--or);outline-offset:1px}
+.chiplab{font-size:10px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.6px;
+  align-self:center;margin-right:2px}
+
+/* ---------- insights / destaques ---------- */
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px}
+.risk-item{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;border-radius:0 6px 6px 0}
+.risk-high{background:#FFF5F5;border-left:3px solid var(--red)}
+.risk-med{background:#FFFBF0;border-left:3px solid var(--amber)}
+.risk-info{background:#F5F8FC;border-left:3px solid var(--neg)}
+.risk-good{background:#F4FAF4;border-left:3px solid #66BB6A}
+.risk-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:3px;line-height:1.35}
+.risk-action{font-size:12px;color:#666;line-height:1.5}
+/* Na subaba de desligamentos os filtros globais do painel de rampa não valem
+   (é outra base) — no original eles ficavam visíveis e inertes. */
+#pane-drh .drh-raiz[data-drh-aba="desl"] header .filtros{display:none}
+
+/* ---------- painel de rampa: neutralizar o que o CSS do painel herda ----------
+   O escopo #pane-drh impede o painel de vazar para fora, mas não impede as
+   regras de elemento nu daqui (table, th, td) de entrarem nele. Estas quatro
+   linhas devolvem o comportamento original do painel. */
+#pane-drh table{min-width:0}
+#pane-drh th,#pane-drh td{white-space:normal}
+#pane-drh th:first-child,#pane-drh td:first-child{min-width:0;font-weight:inherit}
+#pane-drh th{z-index:auto}
+
+/* ---------- subabas (segundo nível de navegação) ---------- */
+.subtabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 16px;padding-bottom:2px;border-bottom:1px solid var(--line)}
+.sub-btn{background:none;border:1px solid transparent;border-bottom:none;color:var(--ink3);cursor:pointer;
+  padding:7px 13px;font-size:12.5px;font-family:inherit;white-space:nowrap;border-radius:6px 6px 0 0;
+  margin-bottom:-3px;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.sub-btn:hover{color:var(--ink);background:var(--soft)}
+.sub-btn.active{color:var(--ink);font-weight:600;background:#fff;border-color:var(--line);
+  box-shadow:inset 0 2px 0 var(--or)}
+.sub-btn:focus-visible{outline:2px solid var(--or);outline-offset:-2px}
+.sub-tag{font-size:10.5px;font-weight:600;color:var(--ink4);background:var(--track);border-radius:8px;padding:1px 6px}
+.sub-btn.active .sub-tag{color:var(--or);background:var(--tint)}
+
+/* ---------- ficha de projeto (subabas do DOM) ---------- */
+.proj-head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;
+  margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.proj-head h3{font-size:19px;font-weight:700;color:var(--ink);line-height:1.2}
+.proj-head p{font-size:12px;color:var(--ink4);margin-top:3px}
+.proj-sem{display:flex;gap:18px;flex-wrap:wrap}
+.proj-sem div{text-align:right}
+.proj-sem span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink4);margin-bottom:3px}
+/* 2×2 como no painel de projetos de origem: em quatro colunas os cartões
+   ficam estreitos demais para as barras e a tabela de budget */
+.quad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px;align-items:start}
+@media(max-width:820px){.quad{grid-template-columns:1fr}}
+.quad>.card{margin:0;display:flex;flex-direction:column}
+.qtit{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--ink3);
+  text-transform:uppercase;letter-spacing:.6px;margin:0 0 10px}
+.qnum{width:19px;height:19px;border-radius:50%;background:var(--or);color:#fff;font-size:11px;
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700}
+.tl-datas{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink4);margin-bottom:6px}
+.tl-datas b{color:var(--red);font-weight:600}
+.tl-bar{position:relative;height:26px;border-radius:5px;background:var(--track);overflow:hidden}
+.tl-bar i{display:block;height:100%;background:var(--or)}
+.tl-bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+/* com pouco tempo decorrido o rótulo cai sobre o trilho cinza: aí ele é escuro */
+.tl-bar.baixo span{color:var(--ink2);text-shadow:none}
+.tl-hoje{position:absolute;top:0;bottom:0;width:2px;background:var(--red)}
+.tl-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tl-tile{background:var(--soft);border:1px solid #eee;border-radius:6px;padding:8px;text-align:center}
+.tl-tile b{display:block;font-size:17px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.tl-tile span{font-size:10.5px;color:var(--ink4)}
+.tl-tile.on{background:var(--tint);border-color:#F3DFC4}
+.tl-tile.ok b{color:var(--ok)}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;
+  border-bottom:1px solid var(--line2);font-size:12.5px}
+.kv:last-of-type{border-bottom:none}
+.kv span{color:var(--ink4)}
+.kv b{font-weight:700;font-variant-numeric:tabular-nums}
+.hc-big{font-size:30px;font-weight:700;color:var(--or);line-height:1.1;font-variant-numeric:tabular-nums}
+.hc-big small{font-size:12.5px;font-weight:500;color:var(--ink4);margin-left:5px}
+.hc-vazio{display:flex;gap:10px;align-items:center;background:var(--soft);border:1px dashed #ddd;
+  border-radius:6px;padding:11px;font-size:12px;color:var(--ink3)}
+.nota-obs{background:var(--tint);border-left:3px solid var(--or);border-radius:0 5px 5px 0;
+  padding:8px 10px;font-size:12px;color:var(--ink2);margin-top:10px}
+.score{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--soft);
+  border:1px solid #eee;border-radius:7px;padding:11px 13px;margin-bottom:10px}
+.score .stars{font-size:16px;letter-spacing:2px;color:var(--or)}
+.score .sv{font-size:28px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.score .sl{font-size:11.5px;color:var(--ink4);text-align:right}
+.dims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dim{border-radius:6px;padding:9px;text-align:center}
+.dim b{display:block;font-size:15px;font-weight:700}
+.dim span{font-size:10.5px}
+.dim.ok{background:#E8F5E9;color:var(--ok)} .dim.ok b{color:var(--ok)}
+.dim.warn{background:#FFF3E0;color:var(--pos)} .dim.warn b{color:var(--pos)}
+.dim.risk{background:#FFEBEE;color:var(--risk)} .dim.risk b{color:var(--risk)}
+.vazio{display:flex;gap:9px;align-items:flex-start;background:var(--soft);border:1px dashed #ddd;
+  border-radius:6px;padding:12px;font-size:12px;color:var(--ink3);line-height:1.5}
+
+/* ---------- workflow das oportunidades (Novos Negócios) ---------- */
+.wf-dica{font-size:11px;color:var(--ink4);margin:-4px 0 8px}
+.wf-fluxo{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}
+/* Cada etapa é um botão em forma de seta: o bico à direita e o encaixe à
+   esquerda vêm de clip-path, sem imagem nem svg.
+   O relevo fica no wrapper e não no botão porque a ordem de composição do CSS
+   aplica clip-path DEPOIS de filter: um drop-shadow no próprio botão seria
+   recortado junto com a seta e sumiria. No wrapper, o filtro incide sobre o
+   desenho já recortado e a sombra acompanha o bico. */
+.wf-item{flex:1 1 170px;min-width:158px;display:flex;
+  filter:drop-shadow(2px 2px 0 #e9e9e9) drop-shadow(3px 4px 5px rgba(0,0,0,.22))}
+.wf-item:hover{filter:drop-shadow(2px 2px 0 #e0e0e0) drop-shadow(4px 6px 8px rgba(0,0,0,.28))}
+.wf-seta{flex:1;border:0;cursor:pointer;font:inherit;text-align:left;
+  padding:13px 28px 13px 32px;background:#fff;color:var(--ink);
+  clip-path:polygon(0 0,calc(100% - 17px) 0,100% 50%,calc(100% - 17px) 100%,0 100%,17px 50%);
+  transition:background .15s,color .15s}
+.wf-fluxo .wf-item:first-child .wf-seta{padding-left:17px;
+  clip-path:polygon(0 0,calc(100% - 17px) 0,100% 50%,calc(100% - 17px) 100%,0 100%)}
+.wf-seta:hover{background:#FFFAF2}
+.wf-seta.on{background:var(--or);color:#fff}
+/* a classe vem do render, não de :has(), para não depender do suporte */
+.wf-item.on{filter:drop-shadow(2px 2px 0 #d07d0f) drop-shadow(3px 5px 7px rgba(0,0,0,.30))}
+.wf-item.on:hover{filter:drop-shadow(2px 2px 0 #c9760a) drop-shadow(4px 6px 9px rgba(0,0,0,.34))}
+.wf-seta.on:hover{background:#f9a338}
+.wf-seta:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+.wf-rot{display:block;font-size:13px;font-weight:700;line-height:1.2}
+.wf-n{display:block;font-size:11px;margin-top:3px;color:var(--ink3)}
+.wf-v{display:block;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;
+  color:var(--ink2)}
+.wf-seta.on .wf-n{color:rgba(255,255,255,.9)}
+.wf-seta.on .wf-v{color:#fff}
+
+/* saídas do caminho: não são setas, são chips */
+.wf-saidas{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+.wf-saida{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);
+  background:#fff;border-radius:999px;padding:5px 13px;font:inherit;font-size:11.5px;
+  color:var(--ink3);cursor:pointer}
+.wf-saida:hover{border-color:var(--ink3)}
+.wf-saida.on{border-color:var(--wf);background:var(--soft);color:var(--ink)}
+.wf-saida b{color:var(--ink);font-size:12.5px;font-variant-numeric:tabular-nums}
+.wf-saida.on b{color:var(--wf)}
+.wf-cv{color:var(--ink4);font-variant-numeric:tabular-nums}
+.wf-key{width:9px;height:9px;border-radius:2px;background:var(--wf);flex-shrink:0}
+.wf-saida:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+
+.wf-cab{display:flex;align-items:baseline;gap:9px;margin:-2px 0 3px}
+/* definição da etapa aberta: o que entra ali, na régua do time de NN */
+.wf-def{font-size:11.5px;color:var(--ink4);line-height:1.45;margin:0 0 11px}
+.wf-cab b{font-size:13px}
+.wf-cab span{font-size:11.5px;color:var(--ink4)}
+.wf-tbl td.l,.wf-tbl th.l{text-align:left}
+.wf-tbl td{vertical-align:top}
+.wf-tbl .vg{font-weight:600;color:var(--ink)}
+.wf-tbl td.l small{display:block;font-size:10.5px;color:var(--ink4);margin-top:1px}
+.wf-tbl td.lc{max-width:420px}
+.wf-tbl .lc-t{display:block;font-size:12px;line-height:1.45;color:var(--ink2)}
+.wf-tbl .lc-vz{color:var(--ink4);font-style:italic}
+/* ⚠️ resumo de uma linha do status livre (avaliação de UX, 2026-11-13): o corte
+   por caractere já existia, isto só troca tooltip-no-hover por clique, que é
+   mais fácil de achar. */
+.wf-tbl .lc-det summary.lc-t{cursor:pointer;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;list-style:none}
+.wf-tbl .lc-det summary.lc-t::-webkit-details-marker{display:none}
+.wf-tbl .lc-full{display:block;font-size:12px;line-height:1.45;color:var(--ink2);margin:4px 0 0}
+/* procedência da cifra e divergência entre CRM e board */
+.nn-src{display:block;font-size:9px;font-weight:600;letter-spacing:.05em;color:var(--ink4)}
+.nn-ganha{display:inline-block;margin-left:7px;font-size:9.5px;font-weight:700;letter-spacing:.03em;
+  text-transform:uppercase;color:var(--ok);background:#E8F5E9;border-radius:4px;padding:1px 6px;
+  vertical-align:1px}
+
+/* ---------- DRH · RHs em departamentos ---------- */
+.rh-filtros{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 14px}
+.rh-filtros label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--ink4);min-width:0}
+.rh-filtros label.cresce{flex:1;min-width:200px}
+.rh-filtros select,.rh-filtros input{font-family:inherit;font-size:12.5px;color:var(--ink);
+  border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff;max-width:280px}
+/* o campo acompanha o rótulo que cresce — SELECT também, não só INPUT.
+   Faltando isto, o seletor de projeto parava nos 280px enquanto o label ia até
+   o fim do espaço, e sobrava um buraco antes do filtro seguinte. */
+.rh-filtros label.cresce select,.rh-filtros label.cresce input{max-width:none;width:100%}
+.rh-filtros select:focus-visible,.rh-filtros input:focus-visible{outline:2px solid var(--or);outline-offset:-1px}
+.rh-limpar{font-family:inherit;font-size:12.5px;color:var(--ink2);background:#fff;cursor:pointer;
+  border:1px solid var(--line);border-radius:6px;padding:6px 14px}
+.rh-limpar:hover:not([disabled]){background:var(--soft);border-color:var(--ink4)}
+.rh-limpar[disabled]{opacity:.45;cursor:default}
+
+/* três colunas em tela larga; empilham antes de espremer os rótulos */
+.rh-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px}
+.rh-cols > .card{margin:0}
+.rh-card{display:flex;flex-direction:column}
+.rh-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  font-size:12.5px;font-weight:700;color:var(--ink);margin:0 0 10px}
+.rh-h span{font-size:11px;font-weight:400;color:var(--ink4)}
+/* a lista rola: com 21 departamentos as três colunas ficariam de alturas
+   diferentes e a página inteira desalinhava */
+.rh-bars{display:flex;flex-direction:column;gap:3px;max-height:290px;overflow-y:auto;padding-right:4px}
+.rh-bar{display:grid;grid-template-columns:minmax(74px,34%) 1fr auto;align-items:center;gap:8px;
+  width:100%;text-align:left;background:none;border:0;border-radius:5px;padding:3px 5px;
+  cursor:pointer;font:inherit;color:inherit;transition:background .12s}
+.rh-bar:hover{background:var(--soft)}
+.rh-bar:focus-visible{outline:2px solid var(--or);outline-offset:-2px}
+.rh-k{font-size:11.5px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rh-t{height:11px;border-radius:3px;background:var(--track);overflow:hidden}
+.rh-t i{display:block;height:100%;border-radius:3px;background:var(--or);transition:width .18s}
+.rh-v{font-size:11.5px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums;min-width:28px;text-align:right}
+/* escolhido no filtro: a barra inteira se afirma */
+.rh-bar.on{background:var(--tint)}
+.rh-bar.on .rh-k{color:var(--ink);font-weight:600}
+/* onde a pessoa clicada se encaixa: contorno, sem trocar a cor da barra —
+   destaque e filtro são coisas diferentes e precisam parecer diferentes */
+.rh-bar.dest{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.rh-bar.dest .rh-t i{background:var(--ink)}
+
+/* --- Alocações de RHs no Tempo: a matriz pessoa × mês --- */
+.ra-tbl{max-height:640px;overflow:auto}
+.ra-tbl table{font-variant-numeric:tabular-nums}
+/* cabeçalho e as três primeiras colunas ficam presos: com 13 meses a rolagem é
+   horizontal, e sem isso perde-se de vista de quem é a linha */
+.ra-tbl thead th{position:sticky;top:0;z-index:3;background:var(--surface-card)}
+.ra-tbl th:nth-child(-n+3),.ra-tbl td:nth-child(-n+3){position:sticky;background:#fff;z-index:2}
+/* ⚠️ A 1ª COLUNA PRECISA DO PREFIXO `#pane-drh`, as outras duas não. O reset
+   genérico `#pane-drh th:first-child,#pane-drh td:first-child{min-width:0}`
+   (linha 464, para OUTRAS tabelas do DRH) carrega um ID — e ID ganha de
+   qualquer quantidade de classe, não importa a ordem no arquivo. Sem o
+   prefixo aqui, o nome da pessoa renderizava pelo conteúdo (ex.: 193px) em
+   vez do piso de 230px, e a 4ª coluna (não presa) fluía 37px mais à esquerda
+   do que a 3ª coluna presa assume — sobrepondo o mês vigente por baixo dela.
+   `:first-child` só alcança a 1ª coluna; a 2ª e a 3ª nunca tiveram esse
+   conflito (conferido: renderizam exatamente nos 128px/74px especificados). */
+#pane-drh .ra-tbl th:nth-child(1),#pane-drh .ra-tbl td:nth-child(1){left:0;min-width:230px}
+.ra-tbl th:nth-child(2),.ra-tbl td:nth-child(2){left:230px;min-width:128px}
+.ra-tbl th:nth-child(3),.ra-tbl td:nth-child(3){left:358px;min-width:74px}
+.ra-tbl thead th:nth-child(-n+3){z-index:4}
+.ra-nome{white-space:nowrap}
+.ra-nome > span{display:inline-flex;flex-direction:column;vertical-align:middle;min-width:0}
+.ra-nome b{font-weight:600}
+.ra-nome small{font-size:10.5px;color:var(--ink4)}
+.ra-dep{font-size:11px;color:var(--ink3);max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* a coluna Tipo não tinha teto — "Administrativo" sozinho já passa dos 74px
+   do min-width, e a junção de mais de um tipo (vírgula) passava ainda mais.
+   Sem o teto, a célula renderizava mais larga que o orçamento que a coluna
+   seguinte (sticky, left:358px) assume, e a coluna presa pintava por cima do
+   mês vigente. O título completo fica no `title=` do próprio <td>. */
+.ra-tipo{max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ra-mais{width:18px;height:18px;margin-right:7px;flex-shrink:0;vertical-align:middle;
+  font-family:inherit;font-size:13px;line-height:1;color:var(--ink2);background:#fff;
+  border:1px solid var(--line);border-radius:4px;cursor:pointer;padding:0}
+.ra-mais:hover{background:var(--soft);border-color:var(--ink4)}
+.ra-mais:focus-visible{outline:2px solid var(--or);outline-offset:1px}
+.ra-p.on > td{background:var(--tint)}
+.ra-p.on .ra-mais{background:var(--or);border-color:var(--or);color:#fff}
+/* a linha de projeto é subordinada: recuo, corpo menor e fundo mais claro */
+.ra-j > td{font-size:11px;color:var(--ink3);background:var(--soft)}
+.ra-ind{display:inline-block;width:25px}
+/* a leitura de cor é a mesma do relatório: cheio, parcial, sem alocação */
+.ra-ok{background:#E8F5E9;color:#1B5E20}
+.ra-par{background:#FFF3E0;color:#9A5B00}
+.ra-z{background:#FAFAFA}
+.ra-b{font-weight:600}
+.ra-tbl tfoot td{position:sticky;bottom:0;background:#fff;border-top:1.5px solid var(--line);
+  font-weight:700;color:var(--ink2);z-index:3}
+.ra-tbl tfoot td:nth-child(-n+3){z-index:5}
+/* a tabela do DOM tem DUAS colunas presas, não três: no lugar de Departamento
+   (que ali é sempre DOM) e Tipo, ela traz "Até", o mês em que a pessoa fica livre */
+.ra-dom th:nth-child(3),.ra-dom td:nth-child(3){position:static;background:transparent}
+.ra-dom th:nth-child(2),.ra-dom td:nth-child(2){left:230px;min-width:70px}
+.ra-dom tfoot td:nth-child(3){position:sticky;bottom:0;background:#fff}
+.ra-ate2{font-size:11px;color:var(--ink3);white-space:nowrap}
+.ra-p .ra-ate2{font-weight:600;color:var(--ink2)}
+/* quem já está sem alocação não é previsão, é situação — e por isso se destaca
+   das que ainda vão vencer */
+.ra-p.ra-ja > td:nth-child(-n+2){box-shadow:inset 3px 0 0 var(--risk)}
+.ra-p.ra-ja .ra-ate2{color:var(--risk)}
+.ra-tag{display:block;font-size:9.5px;font-weight:600;color:var(--risk);
+  text-transform:uppercase;letter-spacing:.3px}
+
+.rh-tbl{max-height:620px;overflow:auto}
+.rh-tbl tbody tr{cursor:pointer}
+.rh-tbl tbody tr:hover{background:var(--soft)}
+.rh-tbl tbody tr.rh-sel{background:var(--tint);box-shadow:inset 3px 0 0 var(--or)}
+
+/* ---------- carteira por cliente em barras ---------- */
+.nn-legwf{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px}
+.nn-legwf span{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink3)}
+.nn-legwf i{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+/* ─── Home: o sumário clicável ─────────────────────────────────────────────
+   A home é a aba mais curta, e sobrava fundo cinza embaixo dela. Hoje ela é uma
+   coluna que ocupa a altura toda: o sumário fica no meio e o rodapé de fontes
+   colado embaixo (`margin-top:auto` no lugar de posicionamento fixo, que sairia
+   do fluxo e cobriria conteúdo em tela baixa). */
+#pane-home.on{display:flex;flex-direction:column}
+.home-mid{flex:1;display:flex;flex-direction:column;justify-content:center;
+  /* 1340: o corpo cresceu, e é o que faz a linha mais longa (DOM) caber sem quebrar */
+  width:100%;max-width:1340px;margin:0 auto;padding:12px 0 24px}
+/* gap de linha curto de propósito: sem os cabeçalhos de grupo os itens ficaram
+   soltos na coluna, e o pedido foi aproximá-los */
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 36px}
+/* botão, não link: a navegação é interna e não tem URL própria — assim o teclado
+   e o leitor de tela entendem o que é, sem href falso */
+.home-item{display:flex;align-items:flex-start;gap:15px;width:100%;text-align:left;
+  background:none;border:0;border-radius:8px;padding:15px 16px;cursor:pointer;
+  font:inherit;color:inherit;transition:background .12s}
+.home-item:hover,.home-item:focus-visible{background:var(--soft)}
+.home-item:focus-visible{outline:2px solid var(--or);outline-offset:-2px}
+.home-mk{flex-shrink:0;width:18px;height:23px;margin-top:4px;background:var(--or);
+  /* o marcador da referência é uma bandeirinha: um retângulo com entalhe embaixo */
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.home-tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.home-tx b{font-size:24px;font-weight:600;color:var(--ink2)}
+.home-tx small{font-size:16px;color:var(--ink4);line-height:1.4}
+/* o rodapé de fontes: parágrafo corrido em corpo pequeno, não uma lista */
+.home-fontes{margin:auto 0 0;padding-top:10px;border-top:1px solid var(--line);
+  font-size:10px;line-height:1.5;color:var(--ink4)}
+.home-fontes b{font-weight:600;color:var(--ink3)}
+@media(max-width:720px){
+  .home-grid{grid-template-columns:1fr;gap:4px}
+  .home-tx b{font-size:18px}
+  .home-tx small{font-size:14px}
+}
+
+/* ─── Áreas de apoio: Status, Próximos passos e Riscos lado a lado ───────── */
+.hl-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+.hl-cols > .card{margin:0}
+@media(max-width:900px){ .hl-cols{grid-template-columns:1fr} }
+
+/* ⚠️ A CARTEIRA VIROU TABELA em 14/10/2026 — as classes `.cart-*` de barra
+   abaixo deixaram de ser usadas, e ficam porque o bloco de barras pode voltar
+   (a leitura de "em que pé está a carteira" num relance é melhor nelas do que
+   numa coluna de números). O que vale hoje é `.cart-tbl`. */
+.cart-tbl td,.cart-tbl th{font-variant-numeric:tabular-nums}
+.cart-tbl th .pt{display:inline-block;width:8px;height:8px;border-radius:2px;
+  margin-right:5px;vertical-align:middle}
+.cart-tbl .nome{color:var(--ink);font-weight:600;max-width:160px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.cart-tbl td.z{color:var(--ink4)}
+.cart-tbl td b{font-weight:700}
+.cart-tbl .tot{font-weight:700;color:var(--ink)}
+.cart-tbl .val{font-weight:600;color:var(--ink)}
+.cart-tbl .val sup{font-size:8.5px;color:var(--ink4);font-weight:400;margin-left:1px}
+.cart-tbl .pc{color:var(--ink3)}
+/* a barra de peso mora numa célula estreita: ela responde "quanto este cliente
+   pesa" e não precisa competir com os números ao lado */
+.cart-tbl .vb{width:110px}
+/* ⚠️ A HACHURA É O QUE FALTA, NUNCA O QUE SE SABE. A primeira versão pintava a
+   barra inteira de hachura quando o cliente tinha frente sem estimativa — e aí
+   a Woodgrove, que é a maior carteira conhecida, aparecia como a mais
+   incerta. O sólido é a cifra orçada; a hachura é o resto da pista, dizendo
+   "há mais aqui, e não sabemos quanto". */
+.cart-tbl .vbar{display:flex;align-items:center;height:7px;border-radius:4px;
+  overflow:hidden;background:var(--line2)}
+.cart-tbl .vbar i{display:block;height:100%;background:#1E88E5;border-radius:4px 0 0 4px}
+.cart-tbl .vbar i.cheio{border-radius:4px}
+.cart-tbl .vbar b{flex:1;height:100%;font-weight:400;
+  background-image:repeating-linear-gradient(135deg,
+    var(--ink4) 0 2px,transparent 2px 5px);opacity:.5}
+.cart-tbl .fora i{font-style:normal;color:var(--line);margin:0 4px}
+.cart-tbl tr.off{opacity:.62}
+/* a cauda: os clientes sem frente ativa, atrás de uma linha só */
+.cart-tbl tr.cauda td{padding:6px 0 2px;border-bottom:none}
+.cart-tbl .cauda-b{font:inherit;font-size:11.5px;color:var(--ink3);background:none;
+  border:0;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:4px 2px}
+.cart-tbl .cauda-b:hover{color:var(--or)}
+.cart-tbl .cauda-b .chev{font-size:9px;color:var(--or);transition:transform .15s}
+.cart-tbl .cauda-b[aria-expanded="true"] .chev{transform:rotate(90deg)}
+
+.cart{display:flex;flex-direction:column;gap:3px}
+/* duas barras por linha: a das etapas (quantas frentes, em que pé) e a do valor
+   (quanto pesa na carteira). A de valor é mais estreita de propósito — ela
+   responde a uma pergunta só, e competir em peso com a das etapas embaralharia
+   as duas leituras. */
+.cart-l{display:grid;grid-template-columns:132px 1fr 42px 120px 78px;gap:12px;align-items:center;
+  padding:3px 6px;border-radius:5px}
+.cart-l:hover{background:var(--soft)}
+.cart-l.off{opacity:.62}
+.cart-c{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cart-b{display:flex;height:17px;border-radius:4px;overflow:hidden;background:var(--track)}
+.cart-b i{display:flex;align-items:center;justify-content:center;height:100%;font-style:normal;
+  font-size:10px;font-weight:700}
+.cart-vb{display:flex;align-items:center;height:11px;border-radius:3px;overflow:hidden;
+  background:var(--track)}
+.cart-vb i{display:block;height:100%;background:#1565C0;border-radius:3px 0 0 3px}
+/* o cliente tem frente ativa sem cifra: a parte conhecida é sólida e o resto
+   vira hachura aberta — "há mais aqui, e não sabemos quanto" (regra 4) */
+.cart-vb i.parcial{border-radius:3px}
+.cart-vb b{flex:1;height:100%;font-weight:400;
+  background-image:repeating-linear-gradient(135deg,
+    var(--ink4) 0 2px,transparent 2px 5px);opacity:.5}
+.cart-n,.cart-v{font-size:11.5px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink3)}
+.cart-n{color:var(--ink2);font-weight:600}
+.cart-v.off{color:var(--ink4)}
+/* "+3?" — quantas frentes do cliente ainda não têm cifra */
+.cart-v sup{font-size:9px;font-weight:700;color:var(--ink4);margin-left:2px;vertical-align:super}
+.cart-cab{display:grid;grid-template-columns:132px 1fr 42px 120px 78px;gap:12px;padding:6px 6px 0;
+  font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink4);text-align:right}
+/* perdida: hachurada, para não depender de matiz ao lado do verde de Projeto */
+.cart-b i.hach,.nn-legwf i.hach{background-image:repeating-linear-gradient(135deg,
+  rgba(255,255,255,.30) 0 3px,transparent 3px 6px)}
+@media(max-width:620px){
+  .cart-l,.cart-cab{grid-template-columns:96px 1fr 34px 72px 66px;gap:8px}
+  .wf-item{flex:1 1 100%}
+}
+
+/* ---------- matriz de runway: pessoa × mês ---------- */
+.rw-wrap{overflow-x:auto}
+.rw{min-width:760px}
+.rw-row{display:grid;grid-template-columns:210px 1fr 74px;gap:12px;align-items:center;
+  padding:3px 6px;border-radius:5px}
+.rw-row:hover{background:var(--soft)}
+.rw-head{padding-bottom:6px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.rw-head .rw-nome{font-size:10.5px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--ink3)}
+.rw-nome{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rw-eixo{display:grid;font-size:10px;color:var(--ink3);text-align:center;
+  font-variant-numeric:tabular-nums}
+.rw-track{position:relative;height:15px;border-radius:4px;background:var(--track);overflow:hidden}
+/* as divisórias mensais vêm do próprio fundo: uma linha por coluna, sem 12 nós */
+.rw-track .grade{position:absolute;inset:0;background-size:calc(100%/12) 100%;
+  background-image:linear-gradient(to right,rgba(120,130,140,.28) 1px,transparent 1px)}
+/* comprimento = runway; as faixas de dentro repartem 1 HC entre os projetos */
+.rw-fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px;overflow:hidden;display:flex}
+.rw-fill i{display:block;height:100%;font-style:normal}
+.rw-fill i.livre{background:repeating-linear-gradient(135deg,#e4e4e4,#e4e4e4 3px,#d3d3d3 3px,#d3d3d3 6px)}
+.rw-track:hover .rw-fill{filter:brightness(1.08)}
+.rw-ate{font-size:11px;color:var(--ink3);text-align:right;font-variant-numeric:tabular-nums}
+.rw-row.urg .rw-nome{font-weight:600;color:var(--ink)}
+.rw-row.urg .rw-ate{color:var(--pos);font-weight:700}
+@media(max-width:520px){ .rw{min-width:620px} .rw-row{grid-template-columns:130px 1fr 60px} }
+
+/* ---------- bloco recolhível ---------- */
+.sec-title.fold{display:block;margin-bottom:8px}
+.sec-title.fold::after{display:none}
+.fold-h{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;
+  background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;width:100%}
+.fold-h:hover .chev{transform:scale(1.25)}
+.fold-h[aria-expanded="true"]:hover .chev{transform:rotate(90deg) scale(1.25)}
+.fold-h::after{content:'';flex:1;height:1px;background:var(--line2);order:-1;display:none}
+.fold-h .chev{display:inline-block;font-size:10px;color:var(--or);
+  transition:transform .15s ease;flex-shrink:0}
+.fold-h[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.fold-h .dica{font-size:11px;font-weight:400;letter-spacing:0;text-transform:none;
+  color:var(--ink3);margin-left:auto}
+.mes-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.mes-chips button{font:inherit;font-size:11px;padding:4px 10px;border-radius:999px;
+  border:1px solid var(--line);background:#fff;color:var(--ink3);cursor:pointer;
+  font-variant-numeric:tabular-nums}
+.mes-chips button[aria-pressed="true"]{background:var(--or);border-color:var(--or);
+  color:#fff;font-weight:700}
+
+/* ---------- fragmentação da alocação por pessoa ---------- */
+.aloc-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px}
+.aloc-legend span{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink3)}
+.aloc-legend i{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.aloc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:2px 22px}
+.aloc-row{display:grid;grid-template-columns:minmax(140px,1.9fr) minmax(100px,1.5fr) 42px;
+  gap:10px;align-items:center;padding:4px 6px;border-radius:5px}
+.aloc-row:hover{background:var(--soft)}
+.aloc-row.multi .aloc-nome{font-weight:600;color:var(--ink)}
+.aloc-nome{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aloc-bar{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--track)}
+.aloc-bar i{display:block;height:100%;font-size:9.5px;font-weight:700;line-height:14px;
+  text-align:center;font-style:normal;overflow:hidden}
+.aloc-bar i.livre{background:repeating-linear-gradient(135deg,#f4f4f4,#f4f4f4 4px,#eaeaea 4px,#eaeaea 8px)}
+.aloc-fte{font-size:11.5px;color:var(--ink3);text-align:right;font-variant-numeric:tabular-nums}
+.aloc-fte.parcial{color:var(--pos);font-weight:600}
+@media(max-width:520px){
+  .aloc-row{grid-template-columns:1fr 40px}
+  .aloc-bar{grid-column:1/-1}
+}
+
+/* ---------- funil de novos negócios ---------- */
+.nn-tag{margin-left:auto;font-size:12px;font-weight:700;text-transform:none;letter-spacing:0;
+  padding-left:10px;flex-shrink:0}
+.sec-title:has(.nn-tag)::after{margin-right:0}
+table.wide tr.off td{color:var(--ink4)}
+
+/* espelho do slide: funil à esquerda, frentes em destaque à direita */
+.nn-cli{color:var(--ink4)}
+/* com o sub-estágio são cinco colunas; sem declarar, a quinta caía numa
+   segunda linha e o valor ficava embaixo do nome */
+@media(max-width:520px){
+}
+
+/* duas pizzas (valor e quantidade) + legenda tabulada com todos os status */
+.nn-pz{display:flex;flex-wrap:wrap;gap:18px 30px;align-items:flex-start;justify-content:center}
+/* as pizzas crescem para ocupar a linha: com largura fixa de 208px sobrava um
+   vão à direita sempre que a legenda descia para a linha de baixo */
+.nn-pz-one{flex:1 1 260px;max-width:380px;text-align:center}
+.nn-pz-one h4{font-size:12.5px;font-weight:700;color:var(--ink2);text-transform:uppercase;
+  letter-spacing:.4px;margin:0 0 2px}
+.nn-pz-one h4 small{display:block;font-size:11.5px;font-weight:500;color:var(--ink4);
+  text-transform:none;letter-spacing:0;margin-top:1px}
+.nn-pz-one .pieholder{width:100%;max-width:360px;margin:8px auto 0}
+/* ---- Funil de oportunidades (no lugar da legenda tabulada) ----
+   Três colunas: quantidade · trapézios · budget. A do meio é a única elástica,
+   para os dois números ficarem sempre na mesma régua. */
+.fq{flex:1 1 520px;min-width:0}
+.fq-cab,.fq-pe{display:grid;grid-template-columns:78px 1fr 112px;align-items:center;gap:8px}
+.fq-cab{background:var(--n1);color:#fff;border-radius:5px 5px 0 0;padding:8px 10px;
+  font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.fq-cab span:first-child,.fq-pe span:first-child{text-align:center}
+.fq-cab span:nth-child(2),.fq-pe span:nth-child(2){text-align:center}
+.fq-cab span:last-child,.fq-pe span:last-child{text-align:right}
+.fq-row{display:grid;grid-template-columns:78px 1fr 112px;align-items:center;gap:8px;
+  padding:1px 10px}
+.fq-q{font-size:19px;font-weight:700;color:var(--ink);text-align:center;
+  font-variant-numeric:tabular-nums;line-height:1.1}
+.fq-v{font-size:16px;font-weight:700;color:var(--ink);text-align:right;
+  font-variant-numeric:tabular-nums;line-height:1.15}
+.fq-v small{display:block;font-size:10px;font-weight:500;color:var(--ink4)}
+.fq-mid{min-width:0}
+/* o trapézio: clip-path desenha o estreitamento; sem altura mínima ele some */
+.fq-tr{display:flex;align-items:center;justify-content:center;min-height:40px;
+  padding:4px 6px;margin:1px 0}
+.fq-tr span{font-size:12.5px;font-weight:600;color:#fff;text-align:center;line-height:1.2}
+/* fundo claro pede tinta escura — decidido pela luminância, no JS */
+.fq-tr span.esc{color:#1a1a1a}
+/* On hold fora do desenho: linha comum, com a mesma cor da fatia */
+/* abaixo do rodapé: sem a borda tracejada de antes, que o separava da camada
+   de cima — agora quem o separa é o próprio rodapé */
+.fq-hold{margin-top:6px}
+.fq-hold .fq-mid{display:flex;align-items:center;justify-content:center;gap:7px;
+  font-size:12.5px;color:var(--ink2);padding:5px 0}
+.fq-hold .fq-mid small{font-size:10.5px;color:var(--ink4)}
+.fq-key{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.fq-pe{background:#F2F4F5;border-radius:0 0 5px 5px;padding:9px 10px;margin-top:4px;
+  font-size:12px;font-weight:700;color:var(--ink);text-transform:uppercase;letter-spacing:.4px}
+.fq-pe span:first-child{font-size:18px;letter-spacing:0}
+.fq-pe span:last-child{font-size:15px;letter-spacing:0}
+.fq-fora{margin:9px 2px 0;font-size:11px;color:var(--ink4);line-height:1.45}
+@media(max-width:480px){
+  .fq-cab,.fq-pe,.fq-row{grid-template-columns:52px 1fr 88px;gap:5px;padding-left:4px;padding-right:4px}
+  .fq-q{font-size:15px} .fq-v{font-size:13px} .fq-tr span{font-size:11px}
+}
+
+/* a legenda desce para uma linha própria antes de ficar estreita demais */
+.nn-pz-leg{flex:1 1 520px;min-width:0}
+/* legenda em linhas, não em tabela: swatch, estágio, quantidade e cifra */
+.pzl{display:grid;grid-template-columns:16px 1fr auto auto;gap:10px;align-items:center;
+  padding:5px 8px;border-bottom:1px solid #F0F2F3;font-size:12.5px}
+.pzl-n{color:var(--ink);min-width:0}
+.pzl-q{color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pzl-v{color:var(--ink2);font-weight:600;font-variant-numeric:tabular-nums;
+  white-space:nowrap;min-width:88px;text-align:right}
+.pzl-v small{font-weight:400;color:var(--ink4);font-size:10.5px}
+.pzl.g{background:#F6F3FC;box-shadow:inset 3px 0 0 #5E35B1}
+.pzl.off{color:var(--ink4);font-style:italic}
+.pzl.off .pzl-n,.pzl.off .pzl-q,.pzl.off .pzl-v{color:var(--ink4);font-weight:400}
+.pzl.tot{border-bottom:none;border-top:1px solid var(--line);background:#FAFBFB;font-weight:700}
+.pzl.tot .pzl-q,.pzl.tot .pzl-v{color:var(--ink)}
+.pzl.cab{border-bottom:none;padding:10px 8px 2px}
+.pzl.cab .pzl-n{font-size:10.5px;font-weight:600;color:var(--ink4);
+  text-transform:uppercase;letter-spacing:.4px}
+.nn-key{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;
+  vertical-align:-1px;flex-shrink:0}
+.nn-key.o{background:#fff;border:1.5px dashed #C3CCD1}
+/* abaixo disso a legenda não cabe ao lado das pizzas sem cortar colunas */
+@media(max-width:1360px){
+  .nn-pz-leg,.fq{flex:1 1 100%}
+  .nn-pz{justify-content:center}
+}
+@media(max-width:480px){
+  .nn-pz-one{flex:1 1 100%}
+  .pzl{grid-template-columns:14px 1fr auto;gap:7px;font-size:11.5px}
+  .pzl-q{display:none}
+}
+
+/* ---------- "Pergunte sobre um cliente" (14/11/2026) ---------- */
+.nn-busca-abrir{margin:2px 0 14px}
+.nn-busca-overlay{position:fixed;inset:0;background:rgba(27,24,20,.42);
+  display:flex;align-items:center;justify-content:center;padding:24px;z-index:60}
+/* ⚠️ LARGURA MAIOR (16/11/2026, pedido do Fábio): com o comentário inteiro na
+   tabela do resumo (sem corte — ver nnBuscaResumo), 560px espremia o texto
+   numa coluna estreita e alta. A lista de clientes (que não tem tabela) cabe
+   folgada nessa largura também. */
+.nn-busca-caixa{background:var(--surface-card);border-radius:var(--radius-md);width:min(880px,96%);max-height:86vh;
+  overflow-y:auto;padding:26px 28px;position:relative;box-shadow:0 14px 50px rgba(0,0,0,.28)}
+.nn-busca-caixa h3{margin:0 20px 14px 0;font-size:16px;font-weight:600;color:var(--ink)}
+.nn-busca-fechar{position:absolute;top:14px;right:16px;border:none;background:none;
+  font-size:22px;line-height:1;cursor:pointer;color:var(--ink4);font-family:inherit}
+.nn-busca-fechar:hover{color:var(--ink)}
+.nn-busca-filtro{width:100%;font-family:inherit;font-size:13px;color:var(--ink);
+  border:1px solid var(--line);border-radius:6px;padding:8px 10px;box-sizing:border-box}
+.nn-busca-filtro:focus{outline:2px solid var(--or);outline-offset:1px}
+.nn-busca-lista{max-height:min(48vh,380px);overflow-y:auto;display:flex;
+  flex-direction:column;gap:1px;margin-top:10px}
+.nn-busca-item{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  width:100%;text-align:left;border:none;background:none;font-family:inherit;font-size:13px;
+  color:var(--ink);padding:8px 9px;border-radius:5px;cursor:pointer}
+.nn-busca-item:hover,.nn-busca-item:focus-visible{background:var(--soft)}
+.nn-busca-item span{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nn-busca-item small{flex-shrink:0;color:var(--ink4);font-size:11px}
+.nn-busca-voltar{border:none;background:none;font-family:inherit;font-size:12.5px;
+  font-weight:600;color:var(--or);cursor:pointer;padding:0 0 14px;display:block}
+.nn-busca-voltar:hover{text-decoration:underline}
+.nn-busca-resumo-cab{margin-bottom:4px}
+.nn-busca-resumo-cab b{font-size:15.5px;color:var(--ink)}
+.nn-busca-resumo-cab span{display:block;font-size:12px;color:var(--ink3);margin-top:2px}
+.nn-busca-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+/* ⚠️ `td.l`/`th.l` só viram esquerda dentro de `.wf-tbl` (tpl_head.html:501) —
+   sem a cópia abaixo, Responsável e Último comentário sairiam alinhados à
+   direita, herdando o `th,td{text-align:right}` genérico da tabela base. */
+.nn-busca-tbl td.l,.nn-busca-tbl th.l{text-align:left}
+.nn-busca-tbl .vg{font-weight:600;color:var(--ink)}
+.nn-busca-tbl .lc-t{display:block;font-size:12px;line-height:1.45;color:var(--ink2)}
+.nn-busca-tbl .lc-vz{color:var(--ink4);font-style:italic}
+.nn-busca-tbl td.lc{max-width:440px}
+@media(max-width:620px){
+  .nn-busca-caixa{padding:20px 18px}
+  .nn-busca-tbl td.lc{max-width:160px}
+}
+
+.hl-topico{font-size:13.5px;font-weight:700;color:var(--ink);margin:0 0 6px}
+/* a caixa que a área deixou em branco fica visível, e não sumindo: some a
+   coluna, some também o aviso de que faltou */
+.hl-vazio{font-size:12px;font-style:italic;color:var(--ink4)}
+.hl-item{display:flex;gap:9px;align-items:flex-start;padding:8px 0}
+.hl-item+.hl-item{border-top:1px solid #f5f5f5}
+.hl-dot{width:6px;height:6px;border-radius:50%;background:var(--or);flex-shrink:0;margin-top:6px}
+.hl-text{font-size:12.5px;color:var(--ink2);line-height:1.55}
+.hl-k{display:inline-block;min-width:104px;font-size:10.5px;font-weight:700;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--ink3);vertical-align:baseline}
+.hl-item.risco .hl-dot{background:var(--risk)}
+.hl-item.risco .hl-k{color:var(--risk)}
+@media(max-width:560px){ .hl-k{display:block;min-width:0;margin-bottom:1px} }
+
+/* ---------- bar rows ---------- */
+/* divisória interna de card: separa dois blocos de barras sem gastar um card
+   novo nem um sec-title, que é do nível de fora */
+.sub-h{margin:18px 0 2px;padding-top:14px;border-top:1px solid var(--line);
+  font-size:12px;font-weight:700;color:var(--ink2);letter-spacing:.02em}
+.sub-h span{display:block;font-size:11px;font-weight:400;color:var(--ink4);
+  letter-spacing:0;margin-top:2px}
+.brow{display:grid;grid-template-columns:minmax(104px,188px) 1fr minmax(92px,max-content);gap:8px 14px;align-items:center;padding:8px 0}
+.brow+.brow{border-top:1px solid #f5f5f5}
+.bname{font-size:13px;font-weight:500;color:var(--ink);line-height:1.25;overflow-wrap:anywhere}
+.bname small{display:block;font-size:11px;color:var(--ink4);font-weight:400;margin-top:1px}
+.btrack{min-width:0}
+.bpair{display:flex;flex-direction:column;gap:3px}
+.bslot{position:relative;height:10px;background:var(--track);border-radius:3px}
+.bfill{position:absolute;left:0;top:0;height:100%;border-radius:3px;min-width:2px}
+.bval{font-size:12px;font-weight:600;color:var(--ink2);white-space:nowrap;
+  font-variant-numeric:tabular-nums;text-align:right;line-height:1.45}
+.bval small{display:block;font-weight:400;color:var(--ink4);font-size:11px}
+.bval em{font-style:normal;color:var(--or)}
+.btot{display:grid;grid-template-columns:minmax(104px,188px) 1fr minmax(92px,max-content);gap:8px 14px;
+  align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.btot .bname{font-weight:700}
+
+/* ---------- barra decomposta ---------- */
+.decomp{display:flex;height:34px;border-radius:5px;overflow:hidden;gap:2px;background:var(--track)}
+.decomp i{display:flex;align-items:center;justify-content:center;height:100%;font-size:12px;font-weight:600;
+  color:#fff;overflow:hidden;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin-top:12px}
+.ditem{border-left:3px solid var(--line);padding:2px 0 2px 9px}
+.ditem b{display:block;font-size:16px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.ditem span{display:block;font-size:11.5px;color:var(--ink3);margin-top:2px;line-height:1.4}
+
+/* ---------- legenda ---------- */
+.legend{display:flex;flex-wrap:wrap;gap:7px 18px;margin:2px 0 10px}
+.lg{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);font-weight:500}
+.lg .key{width:12px;height:9px;border-radius:2px;flex:none}
+.lg .keyline{width:15px;height:2.5px;border-radius:2px;flex:none}
+.lg .keydash{width:15px;height:0;border-top:2px dashed #bbb;flex:none}
+
+/* ---------- gráficos SVG ---------- */
+/* o container mede a largura disponível; o gráfico pode pedir mais que isso e
+   então rola, em vez de espremer os rótulos um sobre o outro */
+.chartscroll{overflow-x:auto}
+.chartbox{position:relative}
+.chartbox svg{display:block;width:100%;overflow:visible}
+.axunit{font-size:10px;letter-spacing:.6px;text-transform:uppercase;font-weight:700}
+.tip{position:absolute;pointer-events:none;opacity:0;transition:opacity .1s;z-index:99;background:#fff;
+  border:1px solid var(--line);border-radius:7px;padding:9px 11px;box-shadow:0 4px 16px rgba(0,0,0,.13);font-size:12px;min-width:180px}
+.tip .th{font-weight:700;font-size:12px;margin-bottom:6px;color:var(--ink)}
+.tip .tr{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:3px;color:var(--ink3)}
+.tip .tr .l{display:inline-flex;align-items:center;gap:6px}
+.tip .tr .k{width:9px;height:9px;border-radius:2px;flex:none}
+.tip .tr b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.tip .tf{margin-top:7px;padding-top:6px;border-top:1px solid var(--line2);display:flex;justify-content:space-between;gap:10px;color:var(--ink3)}
+.tip .tf b{font-variant-numeric:tabular-nums;color:var(--ink)}
+
+/* ---------- pizza ---------- */
+/* a pizza é centrada na vertical: ela cresce até a altura da legenda, mas
+   quando sobra (legenda curta) o resto de folga fica dividido em cima e
+   embaixo, e não todo embaixo */
+.piewrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pieholder{position:relative;flex:0 0 auto;width:212px;max-width:100%}
+.pieholder svg{display:block;width:100%;height:auto}
+/* max-width: o valor continua alinhado à direita (a coluna 1fr mantém a régua
+   dos números), mas a legenda deixa de esticar por todo o card — era daí que
+   vinha o vão enorme entre o nome da empresa e o percentual */
+.pielegend{flex:1 1 190px;min-width:0;max-width:300px;display:flex;flex-direction:column}
+.plrow{display:grid;grid-template-columns:11px 1fr max-content;gap:9px;align-items:baseline;padding:5px 0}
+.plrow+.plrow{border-top:1px solid #f7f7f7}
+.plkey{width:11px;height:11px;border-radius:3px;align-self:center}
+.plname{font-size:12.5px;color:var(--ink);font-weight:500;line-height:1.3;overflow-wrap:anywhere}
+.plname small{display:block;font-size:11px;color:var(--ink4);font-weight:400}
+.plval{font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.plval small{display:block;font-size:11px;font-weight:500;color:var(--ink3)}
+/* ⚠️ A PIZZA DO DRH TEM 13 FATIAS, e a legenda padrão põe o valor numa SEGUNDA
+   linha. Com 13 senioridades isso dava ~640px de legenda: a linha inteira de
+   "Contratações + senioridade" esticava junto e sobrava meio card em branco ao
+   lado dos quatro cartões. Aqui o valor volta para a mesma linha do percentual.
+   Escopo em #pane-drh: as pizzas do Faturamento, com 6 a 8 fatias, continuam
+   com a legenda larga, que lá cabe. */
+#pane-drh .pielegend .plrow{padding:3px 0}
+#pane-drh .pielegend .plname{font-size:12px}
+#pane-drh .pielegend .plval{font-size:12px}
+#pane-drh .pielegend .plval small{display:inline;margin-left:7px;color:var(--ink3)}
+/* os quatro cartões esticam para encher o card: sem isso eles ficam colados no
+   topo e a altura que a pizza manda vira espaço vazio */
+#pane-drh .two-col>div>.card{display:flex;flex-direction:column}
+/* `grid-auto-rows` e não `grid-template-rows`: a seção já passou de 4 para 6
+   cartões, e um número de linhas cravado aqui teria de ser mexido junto */
+#pane-drh .kpis.grade2{flex:1;grid-auto-rows:minmax(0,1fr)}
+.pietot{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:flex;justify-content:space-between;
+  gap:10px;font-size:12.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.pieslice{transition:opacity .12s}
+.pieslice:hover{opacity:.82}
+
+/* ---------- headcount: donut + legenda + barras de ocupação ---------- */
+.hcwrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.hcdonut{flex:0 0 auto;width:118px}
+.hcdonut svg{display:block;width:100%;height:auto}
+.hclegs{flex:1 1 260px;min-width:0}
+.hcleg{display:flex;align-items:center;gap:9px;padding:3px 0}
+.hcleg i{width:9px;height:9px;border-radius:2px;flex:none}
+.hcleg span{font-size:11.5px;color:var(--ink2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hcleg b{font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hctot{margin-top:7px;padding-top:7px;border-top:1px solid #f5f5f5;font-size:11.5px;color:var(--ink3)}
+.hctot b{color:var(--ink);font-weight:600}
+.hcbars{margin-top:12px;padding-top:12px;border-top:1px solid var(--line2)}
+.hcbar{display:grid;grid-template-columns:minmax(96px,150px) 1fr minmax(58px,max-content);gap:10px;align-items:center;padding:4px 0}
+.hcbar .n{font-size:12px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hcbar .t{position:relative;height:9px;background:var(--track);border-radius:3px}
+.hcbar .t i{position:absolute;left:0;top:0;height:100%;border-radius:3px;min-width:2px}
+.hcbar .v{font-size:11px;color:var(--ink3);text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- gantt ---------- */
+.gantt-row{display:grid;grid-template-columns:170px 1fr 76px;gap:10px;align-items:center;padding:5px 0}
+.gantt-name{font-size:12px;color:var(--ink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  display:flex;align-items:center;gap:6px}
+.gantt-name i{width:8px;height:8px;border-radius:2px;flex:none}
+.gantt-track{position:relative;height:28px;background:var(--track);border-radius:4px}
+.gantt-bar{position:absolute;top:0;height:28px;border-radius:4px}
+.gantt-prog{position:absolute;top:0;height:28px;border-radius:4px}
+.gantt-lbl{position:absolute;top:0;height:28px;display:flex;align-items:center;padding-left:8px;font-size:11px;
+  font-weight:600;pointer-events:none;z-index:2;font-variant-numeric:tabular-nums}
+.gantt-today{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--red);z-index:3;border-radius:1px}
+.gantt-ticks{display:grid;grid-template-columns:170px 1fr 76px;gap:10px;margin-bottom:4px}
+.gantt-ticks .tk{position:relative;height:15px}
+.gantt-ticks .tk span{position:absolute;font-size:9.5px;color:#bbb;transform:translateX(-50%);white-space:nowrap}
+.gantt-ticks .tk span.first{transform:none}
+.gantt-ticks .tk span.last{transform:translateX(-100%)}
+
+/* ---------- barra composta simples ---------- */
+.share{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--track);gap:2px}
+.share i{display:block;height:100%}
+
+/* ---------- tabelas ---------- */
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:620px}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--border-soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* ⚠️ O cabeçalho NÃO vai para --brand-deep (a cor de "cabeçalho de tabela"
+   do manual): o painel já usa azul como a cor de negócio de "Planejado"
+   (--s-plan) em várias dessas mesmas tabelas, e cabeçalho azul em cima de
+   coluna azul de dado é a leitura confusa que a regra 5 do Fábio pede para
+   evitar sem perguntar antes — fica assinalado para ele decidir. */
+th{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--ink3);font-weight:700;
+  border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface-card);z-index:2}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:150px;font-variant-numeric:normal}
+td:first-child{font-weight:500}
+td small{display:block;font-size:11px;color:var(--ink4);font-weight:400}
+tbody tr:hover td{background:var(--soft)}
+tr.sumrow td{font-weight:700;border-top:1px solid var(--line);background:var(--soft)}
+tr.sumrow:hover td{background:var(--soft)}
+tr.sel td{background:var(--tint)}
+tr.sel:hover td{background:var(--tint)}
+table.wide{min-width:760px}
+table.wide td,table.wide th{white-space:normal}
+table.narrow{min-width:auto}
+/* Conversões em andamento: cabeçalho de DOIS NÍVEIS, um grupo por exercício.
+   ⚠️ O ano fica no grupo e não repetido em cada coluna — é o que impede somar
+   uma coluna de 2026 com uma de 2027. O fio vertical separa os grupos: sem ele
+   as seis colunas de número viram uma fileira só e o olho perde o limite. */
+table.conv-tbl{min-width:980px}
+table.conv-tbl tr.grp th{border-bottom:none;padding-bottom:2px}
+table.conv-tbl tr.grp th.ga{font-size:12px;letter-spacing:.08em;color:var(--ink3);
+  border-bottom:2px solid var(--line)}
+table.conv-tbl tr.grp th.ga + th.ga{border-left:1px solid var(--line)}
+/* o fio entre os grupos de ano: a primeira coluna do 2º grupo. Com a coluna
+   Tipo são 4 colunas antes dos anos em vez de 3, então o alvo anda uma casa. */
+table.conv-tbl thead tr:not(.grp) th:nth-child(7),
+table.conv-tbl tbody td:nth-child(7){border-left:1px solid var(--line)}
+table.conv-tbl.tem-tipo thead tr:not(.grp) th:nth-child(7),
+table.conv-tbl.tem-tipo tbody td:nth-child(7){border-left:none}
+table.conv-tbl.tem-tipo thead tr:not(.grp) th:nth-child(8),
+table.conv-tbl.tem-tipo tbody tr:not(.subrow):not(.sumrow) td:nth-child(8){
+  border-left:1px solid var(--line)}
+/* o nome do projeto é longo e é a única coluna que pode ceder largura */
+table.conv-tbl td:nth-child(2){min-width:200px}
+table.conv-tbl.tem-tipo{min-width:1040px}
+/* a pastilha do tipo: o valor CRU da coluna TIPO da planilha, nunca um rótulo
+   nosso (regra 3). Conversão no laranja da marca, renovação em azul — são
+   expectativas de natureza diferente, não graus da mesma coisa. */
+.ap-t{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;
+  font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.ap-c{background:rgba(247,148,29,.16);color:#B35C00}
+.ap-r{background:rgba(21,101,192,.14);color:#1565C0}
+/* Marcar apostas: os três estados de cada oportunidade. Só são botões no modo
+   de edição (servidor local); no painel publicado a marca é só a pastilha. */
+.mk-g{display:inline-flex;gap:4px;white-space:nowrap}
+.mk-b{border:1px solid var(--line);background:#fff;color:var(--ink3);border-radius:9px;
+  padding:1px 8px;font:inherit;font-size:11px;font-weight:600;cursor:pointer}
+.mk-b:hover{border-color:var(--ink3)}
+.mk-b.on.mk-c{background:rgba(247,148,29,.16);color:#B35C00;border-color:#E9A75A}
+.mk-b.on.mk-r{background:rgba(21,101,192,.14);color:#1565C0;border-color:#7FA8D9}
+.mk-b.on.mk-n{background:var(--soft);color:var(--ink2)}
+tr.mk-mudou td{background:#FFF8EC}
+table.mk-tbl{min-width:900px}
+table.mk-tbl td:nth-child(2){text-align:left;min-width:220px}
+.mk-barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.mk-salvar{border:none;background:var(--or);color:#fff;border-radius:6px;padding:6px 14px;
+  font:inherit;font-weight:600;cursor:pointer}
+.mk-salvar[disabled]{opacity:.45;cursor:default}
+/* Bridge de faturamento: a linha dos cinco anos e, embaixo, o que moveu cada um */
+.br-svg{display:block;width:100%;height:auto}
+.br-sub{font-size:12px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;
+  margin:14px 0 8px}
+.br-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.br-col{background:var(--soft);border-radius:8px;padding:10px 12px}
+.br-h{font-weight:700;font-size:12.5px;margin-bottom:6px}
+.br-h span{font-weight:600;font-size:10.5px;color:var(--s-out)}
+.br-l{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:2px 0}
+.br-l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br-up{color:var(--ok)} .br-dn{color:var(--risk)}
+.br-resto{color:var(--ink3)}
+.br-tot{border-top:1px solid var(--line);margin-top:4px;padding-top:5px;font-weight:600}
+/* legenda das barras de fomento por ano */
+.fo-leg{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 18px;margin-bottom:6px;font-size:12px;color:var(--ink2)}
+.fo-leg span{display:inline-flex;align-items:center;gap:6px}
+.fo-leg i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.fo-leg small{font-size:10.5px;color:var(--ink3)}
+.mk-por{border:1px solid var(--line);border-radius:6px;padding:5px 9px;font:inherit;font-size:12px;width:190px}
+/* subtotal por tipo: pesa menos que o total geral, para a hierarquia das três
+   linhas de fecho se ler sem precisar comparar números */
+table.conv-tbl tr.subrow td{font-weight:600;background:var(--soft);
+  border-top:1px solid var(--line);color:var(--ink2)}
+table.conv-tbl tr.subrow:hover td{background:var(--soft)}
+/* o bloco de fecho (os subtotais + o total) começa aqui: o fio mais forte é o
+   que o separa das linhas de dado, agora que os subtotais não ficam mais
+   colados ao grupo de que falam */
+table.conv-tbl tr.subrow.ini td{border-top:2px solid var(--line)}
+table.conv-tbl tr.subrow + tr.sumrow td{border-top:1px solid var(--line)}
+/* Vagas abertas: corpo maior que o padrão (Xpx), a pedido do Fábio, para a
+   tabela ser lida de longe numa reunião. Escopada na classe para as demais
+   tabelas do painel não mudarem junto. */
+/* ⚠️ prefixadas com #pane-drh: o CSS da rampa traz `#pane-drh table{font-size:13px}`
+   e `#pane-drh thead th{font-size:10px}`, e a especificidade de ID venceria uma
+   regra escrita só como `table.vagas-tbl`. A tabela mora dentro de #pane-drh. */
+#pane-drh table.vagas-tbl{font-size:14.5px}
+#pane-drh table.vagas-tbl thead th{font-size:11.5px;letter-spacing:.5px}
+#pane-drh table.vagas-tbl tbody td{padding:9px 10px}
+#pane-drh table.vagas-tbl td small{display:block;font-size:11.5px;color:var(--ink4);margin-top:1px}
+#pane-drh table.vagas-tbl tr.sumrow td{font-weight:700}
+/* ── números maiores e centrados (pedido do Fábio, 25/09/2026) ────────────────
+   Só as colunas de contagem: o cliente continua alinhado à esquerda, que é como
+   se lê nome, e a célula da barra tem layout próprio. O seletor leva o
+   `#pane-drh` junto porque o CSS da rampa é escopado nele e ganha por
+   especificidade — regra sem o ID perderia para `#pane-drh table{...}`. */
+#pane-drh table.vagas-tbl tbody td:nth-child(n+2):not(.barcell){
+  text-align:center;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+#pane-drh table.vagas-tbl tr.sumrow td:nth-child(n+2):not(.barcell){font-size:21px}
+/* o traço de célula vazia: peso e cor normais, para não disputar com o número.
+   Leva o #pane-drh porque a regra acima, de ID + elemento, ganharia dele. */
+#pane-drh table.vagas-tbl td .cel-vazia{font-weight:400;color:#c7c7c7}
+#pane-drh table.vagas-tbl th.l,#pane-drh table.vagas-tbl td.l{text-align:left}
+/* ═══ Vagas ao longo do tempo: o semáforo dos meses ═══════════════════════════
+   ⚠️ AMARELO PURO SOBRE BRANCO NÃO SE LÊ. Quem fica amarelo/vermelho é o FUNDO
+   da célula; o número vai num tom escuro da mesma família. O sinal continua
+   sendo "vermelho = este mês, amarelo = o mês que vem", e o número continua
+   legível a dois metros de distância, que é como este painel é lido.
+   Os seletores levam a classe da célula DEPOIS do `#pane-drh table.vagas-tbl`
+   porque a regra que engorda as colunas de contagem é de ID + classe + pseudo —
+   com menos que isto a cor não aparece. */
+#pane-drh table.vagas-tbl.tempo-tbl thead th.m-hoje{color:#C62828}
+#pane-drh table.vagas-tbl.tempo-tbl thead th.m-prox{color:#A66A00}
+#pane-drh table.vagas-tbl.tempo-tbl thead th.m-sem{color:var(--ink4)}
+#pane-drh table.vagas-tbl.tempo-tbl tbody td.m-hoje{background:#FDECEA;color:#C62828}
+#pane-drh table.vagas-tbl.tempo-tbl tbody td.m-prox{background:#FFF5DF;color:#A66A00}
+#pane-drh table.vagas-tbl.tempo-tbl tbody td.m-sem{background:#FAFAFA;color:var(--ink3)}
+/* o traço de vazio herda a cor da coluna e ficaria vermelho: ausência de vaga
+   não é alerta */
+#pane-drh table.vagas-tbl.tempo-tbl tbody td .cel-vazia{color:#cfcfcf}
+.legenda-mes{display:inline-flex;align-items:center;gap:5px;color:var(--ink3);font-weight:500}
+.legenda-mes i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-left:8px}
+.legenda-mes i.pt-hoje{background:#F3B4AE;border:1px solid #C62828}
+.legenda-mes i.pt-prox{background:#FFE4A8;border:1px solid #A66A00}
+/* o rodapé da tabela do tempo: fica colado nela, sem virar parágrafo solto */
+#pane-drh p.rodape-mes{margin:8px 2px 0;font-size:12.5px;color:var(--ink3)}
+#pane-drh p.rodape-mes b{color:var(--ink);font-weight:600}
+#pane-drh table.vagas-tbl thead th:nth-child(n+2):not(.barcell){text-align:center}
+/* ═══ Vagas abertas: o cliente abre o planejado dele ════════════════════════
+   O nome vira botão de verdade (foco, Enter, Espaço, leitor de tela) mas não
+   pode parecer um: herda a tipografia da célula e ganha só o chevron e o
+   sublinhado no hover. `appearance:none` é o que impede o Chrome de desenhar a
+   borda e o fundo cinza de botão dentro da tabela. */
+/* `vagas-tbl` e não `cli-tbl`: as DUAS tabelas têm a gaveta — "Vagas abertas" e
+   "Vagas abertas ao longo do tempo" —, e presa à classe da primeira a segunda
+   ficava sem o chevron, parecendo texto comum. */
+#pane-drh table.vagas-tbl td .cli-btn{appearance:none;background:none;border:none;padding:0;
+  font:inherit;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+#pane-drh table.vagas-tbl td .cli-btn::after{content:'';width:5px;height:5px;
+  border-right:2px solid var(--ink4);border-bottom:2px solid var(--ink4);
+  transform:rotate(45deg) translate(-1px,-1px);transition:transform .15s}
+#pane-drh table.vagas-tbl td .cli-btn[aria-expanded="true"]::after{
+  transform:rotate(-135deg) translate(-1px,-1px)}
+#pane-drh table.vagas-tbl td .cli-btn:hover{color:var(--laranja-escuro)}
+#pane-drh table.vagas-tbl td .cli-btn:hover::after{border-color:var(--laranja-escuro)}
+/* o anel de foco fica para quem navega por teclado: no clique de mouse ele
+   aparecia em volta de todo cliente já aberto e parecia moldura de caixa */
+#pane-drh table.vagas-tbl td .cli-btn:focus{outline:none}
+#pane-drh table.vagas-tbl td .cli-btn:focus-visible{outline:2px solid var(--laranja-escuro);
+  outline-offset:3px;border-radius:2px}
+#pane-drh table.cli-tbl tr.cli-exp>td{background:var(--creme);padding:0}
+/* ═══ A linha do planejado, na tabela do tempo ══════════════════════════════
+   Ela é irmã da linha do cliente: mesmas colunas, mesmo semáforo de mês. O que
+   a separa é o peso — número menor e esmaecido —, porque em cima está o que
+   existe hoje e embaixo o que foi orçado.
+   ⚠️ O esmaecido é `opacity`, NÃO `color`: a regra do semáforo pinta o texto de
+   vermelho/âmbar por mês e um `color` aqui apagaria o sinal. E os seletores
+   levam as duas classes da tabela porque a regra que engorda as colunas de
+   contagem é de ID + classe + pseudo — com menos que isto ela vence. */
+/* ⚠️ A GAVETA ESTAVA ILEGÍVEL (Fábio, 08/10/2026). Os três degraus da hierarquia
+   eram opacidade sobre opacidade — .78 na linha do Planejado, .72 na do projeto
+   e .6 na do projeto planejado — e o texto do projeto já nasce em `--ink3`
+   (#888): a .6 isso vira um cinza-claro sobre creme que não se lê. A hierarquia
+   agora é de CORPO e RECUO, que não custam contraste; a opacidade só diferencia,
+   e nunca desce abaixo de .88. (Continua sendo `opacity` e não `color`: a regra
+   do semáforo pinta o texto por mês, e um `color` aqui apagaria o sinal.) */
+#pane-drh table.vagas-tbl.tempo-tbl tbody tr.tp-exp>td{
+  font-size:15px;font-weight:600;opacity:1;background:var(--creme)}
+#pane-drh table.vagas-tbl.tempo-tbl tbody tr.tp-exp>td.tp-sem{
+  font-size:12.5px;font-weight:400;color:var(--ink3);text-align:left;opacity:1}
+/* as parcelas por projeto: mais um degrau abaixo da linha "Planejado", um pouco
+   menores e mais claras, para que a hierarquia cliente → planejado → projeto se
+   leia só pelo peso, sem precisar de régua nem de recuo exagerado */
+#pane-drh table.vagas-tbl.tempo-tbl tbody tr.tp-proj>td{font-size:13.5px;font-weight:500;opacity:.94}
+#pane-drh table.vagas-tbl.tempo-tbl tbody tr.tp-proj>td.l{padding-left:26px}
+#pane-drh .tp-rot{font-size:10px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--fraco);font-weight:700}
+/* o planejado do cliente, entre parênteses ao lado do nome: peso menor que o
+   nome, porque é referência e não a manchete da linha */
+#pane-drh .cli-plan{margin-left:7px;font-size:12px;font-weight:600;
+  color:var(--ink4);cursor:help;font-variant-numeric:tabular-nums;
+  text-transform:none;letter-spacing:0}
+#pane-drh table.vagas-tbl thead th .th-sub{font-style:normal;font-weight:600;
+  color:var(--ink4);text-transform:none;letter-spacing:0;font-size:10.5px}
+#pane-drh .tp-sub{font-size:12px;color:var(--ink3)}
+#pane-drh .tp-sub[data-junt]{text-decoration:underline dotted var(--ink4);
+  text-underline-offset:3px;cursor:help}
+/* o projeto também é botão, mas um degrau abaixo do cliente: corpo menor e
+   chevron menor, para a hierarquia continuar legível pelo peso */
+#pane-drh table.vagas-tbl td .cli-btn.pj-btn{font-size:12px;color:var(--ink3);gap:6px}
+#pane-drh table.vagas-tbl td .cli-btn.pj-btn::after{width:4px;height:4px;border-width:1.5px}
+#pane-drh table.vagas-tbl td .cli-btn.pj-btn[data-junt]{
+  text-decoration:underline dotted var(--ink4);text-underline-offset:3px}
+/* ═══ A lista de vagas que o projeto abre ═══════════════════════════════════ */
+#pane-drh table.vagas-tbl.tempo-tbl tbody tr.pj-exp>td{padding:0;background:var(--papel);
+  border-bottom:1px solid var(--linha);font-size:12px;font-weight:400;text-align:left;opacity:1}
+/* ⚠️ O TETO DE LARGURA SAIU (Fábio, 22/10/2026: "os espaços nas laterais estão
+   desproporcionais e precisam ser preenchidos o máximo possível"). Ele existia
+   para a coluna do nome não esticar e deixar a modalidade longe da vaga — mas
+   desperdiçava ~300px à direita em qualquer tela grande, e a faixa vazia era
+   maior que três das colunas. O que resolve os dois é dar a folga às COLUNAS DE
+   DADO, que ficaram mais largas, em vez de ao `1fr` do nome. */
+#pane-drh .pj-lista{padding:8px 20px 10px 22px}
+#pane-drh .pj-vazia{padding:10px 18px;color:var(--ink4);font-size:12px}
+/* oito colunas desde 22/10/2026: a captação (coluna X) e o tempo em aberto
+   entraram em 08/10, e o funil (coluna C) agora. */
+#pane-drh .pj-vaga{display:grid;
+  grid-template-columns:minmax(0,1fr) 116px 78px 112px 100px 128px 84px 84px;
+  align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--linha-fraca);
+  cursor:pointer}
+#pane-drh .pj-vaga:last-of-type{border-bottom:none}
+#pane-drh .pj-vaga:hover{background:var(--creme)}
+#pane-drh .pj-v-nome{font-size:12.5px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis}
+#pane-drh .pj-v-nome i{display:block;font-style:normal;font-size:11px;color:var(--fraco)}
+#pane-drh .pj-v-mod{font-size:11.5px;color:var(--ink3)}
+#pane-drh .pj-v-mes{font-size:11.5px;color:var(--ink3);text-align:right;white-space:nowrap}
+#pane-drh .pj-v-mes.out{color:var(--laranja-escuro)}
+#pane-drh .pj-v-mes i.sem{font-style:normal;color:var(--ink4)}
+/* a captação da vaga: duas palavras só, mas com peso diferente — é a resposta a
+   "vai ser gente de fora ou de casa?" */
+#pane-drh .pj-v-fonte{font-size:10.5px;font-weight:700;letter-spacing:.03em;
+  text-transform:uppercase;white-space:nowrap}
+#pane-drh .pj-v-fonte.i{color:#1565C0}
+#pane-drh .pj-v-fonte.e{color:var(--laranja-escuro)}
+#pane-drh .pj-v-fonte.sem{color:var(--ink4);font-weight:400}
+/* o tempo: o número manda, o rótulo ("em aberto" / "até o IN") explica em corpo
+   menor — sem ele, 51 e 51 seriam a mesma coisa em duas situações diferentes */
+#pane-drh .pj-v-dias{font-size:12px;color:var(--ink2);white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+#pane-drh .pj-v-dias.fe{color:var(--ink3)}
+#pane-drh .pj-v-dias i{display:block;font-style:normal;font-size:10px;
+  color:var(--ink4);letter-spacing:.02em}
+/* a etapa do funil: texto na cor da etapa, nunca pastilha — a "Situação" ao
+   lado já é uma, e duas lado a lado disputam o olho. A cor vem do render
+   (`corFunil`), a mesma das setas da gaveta. Quebra em duas linhas quando
+   precisa: "Prováveis Fechamentos" não cabe em 128px numa linha só. */
+#pane-drh .pj-v-fun{font-size:11px;font-weight:600;line-height:1.25;
+  color:var(--ink3)}
+#pane-drh .pj-v-fun.sem{color:var(--ink4);font-weight:400}
+#pane-drh .pj-leg{margin-top:7px;font-size:10.5px;color:var(--ink4);text-align:right}
+/* o cabeçalho da lista de vagas: mesma grade das linhas, corpo de rótulo.
+   ⚠️ `cursor:default` e sem `:hover` — ele divide a classe `.pj-vaga` com as
+   linhas, que são clicáveis, e sem isto pareceria clicável também. */
+#pane-drh .pj-vaga.pj-cab{cursor:default;padding:2px 0 5px;
+  border-bottom:1px solid var(--linha);font-size:9.5px;font-weight:700;
+  letter-spacing:.07em;text-transform:uppercase;color:var(--fraco)}
+#pane-drh .pj-vaga.pj-cab:hover{background:none}
+#pane-drh .pj-vaga.pj-cab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* as duas últimas alinham à direita, como os valores que elas nomeiam.
+   ⚠️ CONTADAS DO FIM (`nth-last-child`), e isso foi conserto: com `nth-child(6)`
+   e `(7)` a regra apontava para Planejado e Outlook por POSIÇÃO, e a coluna
+   "Funil" que entrou em 22/10 no meio da grade deslocou as duas — o rótulo
+   passaria a alinhar sob a coluna errada, calado. Do fim, elas são sempre as
+   duas últimas, e coluna nova no meio não as alcança. */
+#pane-drh .pj-vaga.pj-cab span:nth-last-child(1),
+#pane-drh .pj-vaga.pj-cab span:nth-last-child(2){text-align:right}
+#pane-drh .pj-vaga.pj-cab span[title]{cursor:help}
+@media(max-width:1060px){ #pane-drh .pj-vaga.pj-cab{display:none} }
+@media(max-width:1060px){
+  #pane-drh .pj-vaga{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+  #pane-drh .pj-v-mes{text-align:left}
+}
+
+/* ═══ O painel que a gaveta do cliente abre em "Vagas abertas" ══════════════
+   Quatro leituras com formas diferentes (pastilhas, tabela, funil, barras), por
+   isso ele mora numa célula de `colspan` e não em linhas da tabela. */
+#pane-drh tr.tp-painel>td{padding:0;background:var(--papel);
+  border-bottom:1px solid var(--linha);opacity:1}
+/* ⚠️ SEM TETO DE LARGURA E COM RECUO CURTO (Fábio, 22/10/2026). O `max-width`
+   de 1100px deixava uma faixa morta à direita maior que várias colunas da
+   tabela de dentro, e o recuo de 40px à esquerda gastava outra. O recuo existe
+   para dizer que a gaveta é subordinada à linha do cliente — 22px dizem isso
+   igual, e a tabela de dentro ganha o resto. */
+#pane-drh .pc-wrap{padding:14px 20px 16px 22px}
+#pane-drh .pc-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+/* ⚠️ UMA LINHA SÓ: motivos · | · captação · | · funil em setas (Fábio,
+   14/10/2026, a partir do desenho). Antes eram três blocos empilhados com
+   moldura própria — o mesmo conteúdo ocupando três vezes a altura, e a gaveta
+   do cliente passava de uma tela. `align-items:center` é o que impede os
+   números grandes das setas de desalinharem das pastilhas ao lado. */
+#pane-drh .pc-linha{display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  margin-bottom:12px}
+#pane-drh .pc-sep{width:1px;align-self:stretch;min-height:30px;
+  background:var(--linha);margin:0 4px;flex:0 0 1px}
+/* os números soltos da linha: captação e o "sem etapa" */
+#pane-drh .pc-mini{display:inline-flex;align-items:center;gap:7px;
+  border:1px solid var(--linha);border-radius:5px;padding:5px 11px;
+  font-size:11.5px;color:var(--ink2);background:var(--papel);
+  text-transform:none;letter-spacing:0;font-weight:400;cursor:help}
+#pane-drh .pc-mini b{font-size:15px;font-weight:700;
+  font-variant-numeric:tabular-nums}
+#pane-drh .pc-mini.i b{color:#1565C0}
+#pane-drh .pc-mini.e b{color:var(--laranja-escuro)}
+#pane-drh .pc-mini.x{border-style:dashed}
+#pane-drh .pc-mini.x b{color:var(--fraco)}
+/* ℹ️ O `.pc-seta` — o chevron próprio das etapas do funil, de fundo creme —
+   saiu em 22/10/2026: o desenho passou a ser o das setas do workflow
+   (`.wf-funil`, em `drh/rampa_estilo.css`). As regras foram junto, porque
+   regra de CSS sem dono vira mistério na próxima leitura. */
+#pane-drh .pc-chip{display:inline-flex;align-items:center;gap:7px;
+  border:1px solid var(--linha);border-radius:5px;padding:5px 11px;
+  font-size:11.5px;color:var(--ink2);background:var(--papel);
+  text-transform:none;letter-spacing:0;font-weight:400}
+#pane-drh .pc-chip b{font-size:15px;font-weight:700;color:var(--ink);
+  font-variant-numeric:tabular-nums}
+#pane-drh .pc-chip.tot{background:var(--creme)}
+#pane-drh .pc-chip.tot b{color:var(--laranja-escuro)}
+#pane-drh .pc-bloco{border:1px solid var(--linha);border-radius:6px;
+  padding:11px 13px;margin-bottom:10px;background:var(--papel)}
+#pane-drh .pc-bloco h4{margin:0 0 8px;font-size:10px;font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--fraco);
+  display:flex;align-items:center;gap:8px}
+#pane-drh .pc-bloco h4 span{font-size:10px;font-weight:600;color:var(--ink4);
+  letter-spacing:.03em;text-transform:none}
+/* ⚠️ a tabela interna leva classe própria: `#pane-drh table{font-size:13px}` é
+   ID + elemento e venceria qualquer `table.classe` escrita depois */
+#pane-drh table.pc-tab{width:100%;border-collapse:collapse;font-size:12.5px}
+#pane-drh table.pc-tab th{font-size:9.5px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--fraco);padding:3px 8px;text-align:center;
+  border-bottom:1px solid var(--linha)}
+#pane-drh table.pc-tab th.l,#pane-drh table.pc-tab td.l{text-align:left}
+#pane-drh table.pc-tab td{padding:5px 8px;text-align:center;color:var(--ink2);
+  font-variant-numeric:tabular-nums;border-bottom:1px solid var(--linha-fraca)}
+#pane-drh table.pc-tab tr:last-child td{border-bottom:none}
+#pane-drh table.pc-tab td:last-child{font-weight:700;color:var(--ink)}
+/* o funil: etapas lado a lado, estreitando — a largura é posição na jornada,
+   nunca o valor (a mesma regra do funil de vendas do Faturamento) */
+#pane-drh .pc-funil{display:flex;gap:6px;flex-wrap:wrap}
+#pane-drh .pc-et{flex:1 1 150px;background:var(--creme);border:1px solid var(--linha);
+  border-radius:5px;padding:8px 10px;text-align:center}
+#pane-drh .pc-et b{display:block;font-size:19px;font-weight:700;color:var(--ink);
+  line-height:1.1;font-variant-numeric:tabular-nums}
+#pane-drh .pc-et span{display:block;font-size:10px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-top:3px}
+#pane-drh .pc-et i{display:block;font-style:normal;font-size:10.5px;
+  color:var(--ink4);margin-top:2px}
+#pane-drh .pc-cap{margin-bottom:9px}
+#pane-drh .pc-cap:last-of-type{margin-bottom:0}
+#pane-drh .pc-cap-top{display:flex;align-items:center;gap:6px;font-size:12px;
+  font-weight:600;color:var(--ink2)}
+#pane-drh .pc-cap-top b{margin-left:auto;font-size:14px;color:var(--ink);
+  font-variant-numeric:tabular-nums}
+#pane-drh .pc-cap-det{font-size:10.5px;color:var(--ink4);margin:1px 0 3px 14px}
+#pane-drh .pc-dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+#pane-drh .pc-cap.i .pc-dot{background:#1565C0}
+#pane-drh .pc-cap.e .pc-dot{background:var(--laranja)}
+#pane-drh .pc-bar{height:7px;border-radius:4px;background:var(--linha-fraca)}
+#pane-drh .pc-bar i{display:block;height:100%;border-radius:4px}
+#pane-drh .pc-cap.i .pc-bar i{background:#1565C0}
+#pane-drh .pc-cap.e .pc-bar i{background:var(--laranja)}
+#pane-drh .pc-nota{margin:7px 0 0;font-size:10.5px;color:var(--ink4)}
+
+/* ═══ O quadro de análise ═══════════════════════════════════════════════════
+   Recolhido por padrão (pedido do Fábio): é leitura de quem quer entender o
+   mês, não cartão de relance. O botão repete a fôrma do `.sec-title` porque é
+   isso que ele é — o título da seção, clicável. */
+#pane-drh .an-wrap{margin-top:18px}
+#pane-drh .an-btn{appearance:none;width:100%;background:none;border:none;cursor:pointer;
+  display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--linha);
+  font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
+#pane-drh .an-btn::after{content:'';width:7px;height:7px;margin-left:4px;
+  border-right:2px solid var(--ink4);border-bottom:2px solid var(--ink4);
+  transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+#pane-drh .an-btn[aria-expanded="true"]::after{transform:rotate(-135deg) translate(-2px,-2px)}
+#pane-drh .an-btn:hover{color:var(--laranja-escuro)}
+#pane-drh .an-btn .nn-tag{margin-left:auto}
+#pane-drh .an-card{margin-top:12px;padding:6px 18px 14px}
+#pane-drh .an-cli{padding:12px 0;border-bottom:1px solid var(--linha-fraca)}
+#pane-drh .an-cli:last-of-type{border-bottom:none}
+#pane-drh .an-cli h4{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--ink)}
+#pane-drh .an-cli ul{margin:0;padding-left:17px}
+#pane-drh .an-cli li{font-size:12.5px;color:var(--ink2);line-height:1.6;margin:2px 0}
+#pane-drh .an-cli li b{font-weight:600;color:var(--ink)}
+/* a lista de vaga + modalidade de quem foi remanejado: miúda, porque é o
+   detalhe que sustenta a frase, não a frase */
+#pane-drh .an-lista{color:var(--ink4);font-size:11.5px}
+
+/* ═══ Os números pequenos da seção "Vagas planejadas" ═══════════════════════
+   Proporcionais à seção, não aos cartões do topo: são contexto da tabela que
+   vem logo abaixo, e no corpo dos grandes competiriam com ela. */
+/* Centralizados e com espaço entre eles (Fábio, 08/10/2026). Antes eram uma
+   faixa colada, com o fundo feito da própria linha divisória — e o espaço que
+   sobrava à direita virava um retângulo cinza da largura da tela. Cada número
+   agora é um cartão solto, e a fila se centraliza na seção. */
+#pane-drh .minis{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+  margin:10px 0 14px}
+#pane-drh .mini{background:var(--papel);border:1px solid var(--linha);border-radius:6px;
+  padding:9px 18px;min-width:130px;flex:0 1 auto;text-align:center}
+#pane-drh .mini b{display:block;font-size:21px;font-weight:700;line-height:1.1;
+  color:var(--ink);font-variant-numeric:tabular-nums}
+#pane-drh .mini span{display:block;font-size:10px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--fraco);font-weight:600;margin-top:3px}
+/* o traço que separa o cartão de MODALIDADE dos de SENIORIDADE: são dimensões
+   diferentes e somá-los não quer dizer nada */
+#pane-drh .minis-sep{width:1px;align-self:stretch;background:var(--linha);margin:0 4px}
+#pane-drh .mini.mod b{color:var(--ink)}
+#pane-drh .mini.mod{background:var(--creme)}
+#pane-drh .mini.a b{color:var(--andamento)}
+#pane-drh .mini.o b{color:var(--laranja-escuro)}
+#pane-drh .mini.x b{color:var(--ink4)}
+
+/* ═══ As caixas de filtro que moram no título de uma seção ══════════════════ */
+#pane-drh .cx-locais{display:inline-flex;gap:14px;margin-left:auto;align-items:center}
+#pane-drh .cx-loc{display:inline-flex;align-items:center;gap:6px}
+#pane-drh .cx-loc label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--fraco);font-weight:600}
+#pane-drh .cx-loc select{font-family:var(--sans);font-size:12px;padding:3px 6px;
+  border:1px solid var(--linha);background:var(--papel);color:var(--tinta);
+  border-radius:3px;text-transform:none;letter-spacing:0;font-weight:400}
+/* o campo de data: mesma fôrma do <select> ao lado. ⚠️ `width:auto` é preciso
+   porque o `#pane-drh .f input` da barra de cima estica qualquer input para
+   132px — o mesmo que já tinha deformado o checkbox do multiselect. */
+#pane-drh .cx-loc input.cx-data{font-family:var(--sans);font-size:12px;
+  padding:2px 6px;border:1px solid var(--linha);background:var(--papel);
+  color:var(--tinta);border-radius:3px;text-transform:none;letter-spacing:0;
+  font-weight:400;width:auto;min-width:0;height:auto}
+/* o multiselect dentro de um título de seção: mesma fôrma do que havia ali
+   quando era <select>, só menor que o da barra principal */
+#pane-drh .cx-loc .ms-b{font-size:12px;padding:3px 22px 3px 7px;min-width:104px}
+#pane-drh .cx-loc .ms-b::after{top:9px}
+#pane-drh .cx-loc .ms label.ms-i{font-size:12px;padding:5px 10px}
+/* ⚠️ TETO DE ALTURA NO POPOVER. "Cliente" tem dezenas de valores e "Projeto"
+   mais de setenta: sem isto a lista passa do fim da tela e os últimos ficam
+   inalcançáveis. */
+#pane-drh .ms-p{max-height:min(52vh,340px);overflow-y:auto}
+#pane-drh .cx-locais .cx-limpa{font-family:var(--sans);font-size:11px;
+  border:0;background:none;color:var(--laranja-escuro);cursor:pointer;
+  text-transform:none;letter-spacing:0;font-weight:600;padding:2px 2px;
+  text-decoration:underline;text-underline-offset:2px}
+
+/* ═══ O delta, como flag ao lado do total ═══════════════════════════════════
+   Vai DENTRO da célula do total (não é coluna) e por isso precisa vencer a
+   regra que engorda as colunas de contagem.
+   ⚠️ A FLAG É ABSOLUTA E O NÚMERO FICA CENTRADO (Fábio, 08/10/2026). Em fluxo
+   normal ela empurrava o total para a esquerda, e só nas linhas que têm delta:
+   a coluna Total deixava de ter os números alinhados entre si, o que num quadro
+   de contagens se lê como erro. Tirando-a do fluxo, o total continua centrado
+   onde sempre esteve e a flag encosta na direita da própria célula.
+   A célula ganha `position:relative` e folga à direita para a flag não cobrir
+   número de três dígitos.
+   ⚠️ `:not(.pj-exp)` porque a gaveta de vagas também é um `td:last-child` — só
+   que é a célula de `colspan` que abriga a lista inteira, com `padding:0`. */
+#pane-drh table.vagas-tbl.tempo-tbl tbody tr:not(.pj-exp)>td:last-child,
+#pane-drh table.vagas-tbl.tempo-tbl thead th:last-child{position:relative;
+  padding-right:46px}
+#pane-drh table.vagas-tbl tbody td .dlt{position:absolute;right:6px;top:50%;
+  transform:translateY(-50%);
+  font-size:11px;font-weight:700;letter-spacing:0;padding:1px 5px;border-radius:3px;
+  font-variant-numeric:tabular-nums}
+/* ⚠️ FOI PARA O LARANJA E VOLTOU PARA O VERDE no mesmo dia, por decisão do
+   Fábio. O argumento do laranja era que "sobra de plano" não é mérito nem
+   defeito; com o rótulo virando **Fechadas**, o número passa a ser entrega — e
+   aí o verde diz o que ele é. */
+#pane-drh table.vagas-tbl tbody td .dlt.mais{background:#E9F3E4;color:#3B6B2C}
+#pane-drh table.vagas-tbl tbody td .dlt.menos{background:#FDECEA;color:#C62828}
+/* as mesmas duas flags na legenda do título, fora de qualquer tabela */
+#pane-drh .legenda-dlt{display:inline-flex;align-items:center;gap:5px;cursor:help}
+#pane-drh .legenda-dlt .dlt{display:inline-block;font-size:10px;font-weight:700;
+  padding:1px 4px;border-radius:3px;letter-spacing:0}
+#pane-drh .legenda-dlt .dlt.mais{background:#E9F3E4;color:#3B6B2C}
+#pane-drh .legenda-dlt .dlt.menos{background:#FDECEA;color:#C62828;margin-left:8px}
+/* a linha do projeto no lado planejado, dentro do par: o que a separa da linha
+   de cima é o recuo e o "(planejado)", não mais um apagamento */
+#pane-drh table.vagas-tbl td .cli-btn.pj-btn i{font-style:normal;color:var(--ink3);
+  font-size:11px}
+#pane-drh table.vagas-tbl.tempo-tbl tbody tr.pr-plan>td{opacity:.88}
+#pane-drh table.vagas-tbl.tempo-tbl tbody tr.pr-plan>td.l{padding-left:38px}
+/* o nome do projeto é o texto mais apagado da gaveta e o que mais se lê: sai de
+   #888 para #555, no mesmo corpo */
+#pane-drh table.vagas-tbl td .cli-btn.pj-btn{color:var(--ink2)}
+
+/* ═══ As duas pizzas das contratações ═══════════════════════════════════════ */
+#pane-drh .pz-par{margin-top:14px}
+/* a contagem no título: elas leem TODAS as contratações do filtro, e não o
+   recorte da tabela acima — sem o número aqui, somar as fatias e não chegar ao
+   total de cima se lê como erro */
+#pane-drh .pz-par h2 .pz-n{margin-left:9px;font-size:11px;font-weight:600;
+  color:var(--fraco);letter-spacing:0;text-transform:none}
+#pane-drh .pz-leg div.dica{cursor:help}
+#pane-drh .pz-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+#pane-drh svg.pz{width:140px;height:140px;flex:0 0 140px}
+#pane-drh .pz-leg{display:grid;gap:3px;min-width:0;flex:1 1 180px}
+#pane-drh .pz-leg div{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;
+  gap:8px;align-items:center;font-size:12px;color:var(--ink3)}
+#pane-drh .pz-leg i{width:10px;height:10px;border-radius:2px;display:inline-block}
+#pane-drh .pz-leg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pane-drh .pz-leg b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+#pane-drh .pz-leg em{font-style:normal;color:var(--fraco);font-size:11px;
+  min-width:44px;text-align:right}
+
+/* ═══ A curva mensal ════════════════════════════════════════════════════════ */
+#pane-drh .cv-leg{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:10px;
+  font-size:11.5px;color:var(--ink3)}
+#pane-drh .cv-leg span{display:inline-flex;align-items:center;gap:7px}
+#pane-drh .cv-leg i{width:18px;height:3px;border-radius:2px;display:inline-block}
+#pane-drh .cv-leg i.tracejada{background-image:repeating-linear-gradient(90deg,
+  currentColor 0 5px,transparent 5px 9px) !important}
+#pane-drh .cv-box{width:100%;position:relative}
+#pane-drh .cv-box svg{width:100%;display:block}
+#pane-drh .cv-tip{position:absolute;top:10px;pointer-events:none;opacity:0;transition:opacity .12s;
+  background:var(--papel);border:1px solid var(--linha);border-radius:4px;padding:8px 10px;
+  box-shadow:0 4px 14px rgba(0,0,0,.09);min-width:150px;font-size:11.5px}
+#pane-drh .cv-tip .th{font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--fraco);font-weight:700;margin-bottom:5px}
+#pane-drh .cv-tip .tr{display:flex;justify-content:space-between;gap:14px;line-height:1.75;color:var(--ink3)}
+#pane-drh .cv-tip .tr i{width:9px;height:3px;border-radius:2px;display:inline-block;margin-right:6px;
+  vertical-align:middle}
+#pane-drh .cv-tip .tr b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+#pane-drh .cv-tip .tf{display:flex;justify-content:space-between;gap:14px;margin-top:5px;
+  padding-top:5px;border-top:1px solid var(--linha-fraca);color:var(--fraco);font-size:11px}
+#pane-drh .cv-tip .tf b{color:var(--ink2);font-variant-numeric:tabular-nums}
+#pane-drh .tp-fora{margin-left:8px;font-size:11px;color:var(--ink4);cursor:help;
+  border-bottom:1px dotted var(--ink4)}
+#pane-drh .rm-dica{color:var(--ink4)}
+/* duas colunas: o resumo do plano e, ao lado, de que projetos ele é feito. O
+   espaço da direita estava vazio e é onde cai a pergunta seguinte de quem abre
+   a linha. Abaixo de 900px uma desce sob a outra. */
+#pane-drh .pl-exp{padding:14px 18px;display:grid;gap:18px 34px;
+  grid-template-columns:repeat(auto-fit,minmax(270px,1fr));align-items:start}
+#pane-drh .pl-col{display:grid;gap:9px;align-content:start}
+#pane-drh .pl-exp.vazia{display:block;color:var(--ink3);font-size:12.5px;padding:12px 18px}
+#pane-drh .pl-exp-t{font-size:10px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--fraco);font-weight:600;display:flex;align-items:baseline;gap:10px}
+#pane-drh .pl-exp-t span{text-transform:none;letter-spacing:0;font-weight:400;
+  font-size:11px;color:var(--ink4)}
+/* uma linha por projeto: nome · barrinha do que fechou · quantas vagas. A
+   barrinha repete, por projeto, a mesma leitura da barra grande ao lado. */
+/* teto de largura: sem ele a coluna do nome estica com o painel e o número da
+   vaga fica a meio metro do projeto a que pertence */
+#pane-drh .pl-projs{max-width:640px}
+#pane-drh .pl-proj{display:grid;grid-template-columns:minmax(0,1fr) 110px 68px;
+  align-items:center;gap:12px;padding:4px 0;border-bottom:1px solid var(--linha-fraca)}
+#pane-drh .pl-proj:last-child{border-bottom:none}
+#pane-drh .pl-proj-n{font-size:12.5px;color:var(--ink2);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+#pane-drh .pl-proj-n[data-junt]{text-decoration:underline dotted var(--ink4);
+  text-underline-offset:3px;cursor:help}
+#pane-drh .pl-proj-b{height:6px;border-radius:4px;background:var(--linha);overflow:hidden}
+#pane-drh .pl-proj-b i{display:block;height:100%;border-radius:4px;background:var(--laranja-escuro)}
+#pane-drh .pl-proj-q{font-size:11.5px;color:var(--ink3);text-align:right;white-space:nowrap}
+#pane-drh .pl-proj-q b{font-size:13px;color:var(--ink);font-weight:700;
+  font-variant-numeric:tabular-nums}
+@media(max-width:900px){ #pane-drh .pl-exp{grid-template-columns:1fr} }
+#pane-drh .pl-exp-nums{display:flex;flex-wrap:wrap;gap:8px}
+#pane-drh .pl-exp-nums span{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;
+  color:var(--ink3);background:var(--papel);border:1px solid var(--linha);
+  border-radius:3px;padding:3px 9px 3px 4px;white-space:nowrap}
+#pane-drh .pl-exp-nums span i{font-style:normal;font-weight:700;font-size:14px;color:var(--ink);
+  background:var(--creme);border-radius:2px;padding:1px 7px;font-variant-numeric:tabular-nums}
+#pane-drh .pl-exp-nums span.tot i{color:var(--laranja-escuro)}
+/* a barra do que já foi fechado do plano. O trilho é o plano inteiro e o
+   preenchimento é o que fechou — por isso ele nunca passa de 100%. */
+#pane-drh .pl-bar{height:9px;border-radius:5px;background:var(--linha);overflow:hidden;
+  max-width:520px;display:flex}
+#pane-drh .pl-bar i{display:block;height:100%}
+#pane-drh .pl-bar i.ok{background:linear-gradient(90deg,var(--laranja,#F18A21),var(--laranja-escuro))}
+/* encerrada sem contratação não é entrega nem é falta: é plano que acabou sem
+   ninguém. Hachura cinza, para não se confundir com o laranja do que fechou nem
+   com o trilho do que ainda está em processo. */
+#pane-drh .pl-bar i.enc{background:repeating-linear-gradient(135deg,
+  #C9C2B8 0 4px,#DCD6CC 4px 8px)}
+#pane-drh .pl-exp-leg{font-size:12.5px;color:var(--ink3)}
+#pane-drh .pl-exp-leg b{color:var(--ink);font-weight:600}
+#pane-drh .pl-exp-leg span{color:var(--fraco)}
+/* "faltam N" é a conclusão do bloco, e por isso tem peso próprio — é o número
+   que a gestão leva daqui */
+#pane-drh .pl-exp-falta{font-size:13px;color:var(--ink2);margin-top:-4px}
+#pane-drh .pl-exp-falta b{font-size:17px;color:var(--laranja-escuro);font-weight:700;
+  font-variant-numeric:tabular-nums}
+/* a conta que reconcilia o plano com as vagas abertas da tabela de cima: menor
+   que a legenda da barra, porque é explicação, mas nunca escondida num tooltip
+   — número que parece contradizer outro precisa da conta à vista (regra 4) */
+#pane-drh .pl-exp-conta{font-size:11.5px;color:var(--ink4);line-height:1.55;margin-top:-3px}
+#pane-drh .pl-exp-conta b{color:var(--ink3);font-weight:600}
+
+/* a barra e a porcentagem na mesma célula: a barra estica, o número fica fixo à
+   direita com largura reservada para as linhas não dançarem.
+   ⚠️ O FLEX VAI NUM WRAPPER DENTRO DA CÉLULA, nunca na própria `td`. Com
+   `display:flex` na `td` ela sai do modelo de tabela, e célula fora do modelo
+   não é alcançada por `colspan`: a linha que abre o planejado do cliente parava
+   antes desta coluna, com um retângulo vazio no fim (07/10/2026). */
+#pane-drh table.vagas-tbl td.barcell{vertical-align:middle}
+#pane-drh table.vagas-tbl td.barcell>.bw{display:flex;align-items:center;gap:9px}
+#pane-drh table.vagas-tbl td.barcell .barpct{
+  font-size:14px;font-weight:700;color:var(--ink2);width:52px;text-align:right;
+  flex:0 0 52px;font-variant-numeric:tabular-nums}
+.cellbar{position:relative;height:9px;width:100%;min-width:70px;background:var(--track);border-radius:3px;display:block}
+.cellbar i{position:absolute;left:0;top:0;height:100%;border-radius:3px;background:var(--or)}
+td.barcell{min-width:110px}
+
+/* ---------- rodapé ---------- */
+.foot{font-size:11.5px;color:var(--ink4);line-height:1.65;margin-top:6px;padding:13px;background:var(--soft);
+  border:1px solid var(--line2);border-radius:var(--radius-sm)}
+.foot b{color:var(--ink2);font-weight:600}
+.foot ul{margin:5px 0 0 16px}
+.foot li{margin-bottom:2px}
+.hidden{display:none!important}
+
+@media (max-width:900px){
+  .sgrid.c4,.sgrid.c3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sgrid .tall{grid-row:span 1}
+  /* font-size removido daqui tambem — ver o comentario junto de .sgrid .tall
+     la em cima; quem manda agora e .mcard.lead .mv (28px nesta largura). */
+}
+/* Passo intermediário do .sidegrid3: abaixo de 1180px a cascata tem oito barras
+   e não cabe espremida entre duas colunas. O funil desce para a linha de baixo,
+   de ponta a ponta, antes de tudo empilhar em 760px. */
+@media (max-width:1180px){
+  .sidegrid3{grid-template-columns:minmax(178px,214px) 1fr}
+  .sidegrid3>.fv-card{grid-column:1/-1}
+  .sidegrid3>.fv-card .fv-cab,.sidegrid3>.fv-card .fv-pe,
+  .sidegrid3>.fv-card .fv-row{grid-template-columns:52px 1fr 96px;gap:8px}
+  .sidegrid3>.fv-card .fv-q{font-size:17px}
+  .sidegrid3>.fv-card .fv-v{font-size:14px}
+  .sidegrid3>.fv-card .fv-tr span{font-size:12px}
+  /* de ponta a ponta o trapézio ficaria largo e raso e perderia a forma de
+     funil; o desenho fica com largura de leitura, centrado.
+     ⚠️ NÃO usar `margin:0 auto` aqui: o `.fv` é item de um flex em coluna, e
+     margem automática no eixo transversal DESLIGA o stretch — em vez de
+     centrar com 640px, o funil encolhia para a largura do conteúdo (~275px) e
+     os rótulos passavam a não caber. Centrar é com align-self. */
+  .sidegrid3>.fv-card .fv{max-width:640px;width:100%;align-self:center;margin:0}
+}
+@media (max-width:760px){
+  body{padding:6px}
+  .top-bar{padding:10px 13px 0}
+  .top-bar-inner{flex-wrap:wrap;justify-content:center;gap:8px}
+  .top-title{font-size:17px;flex:1 1 100%;order:3}
+  .content{padding:12px}
+  .brow,.btot{grid-template-columns:1fr;gap:5px}
+  .bval{text-align:left}
+  .gantt-row{grid-template-columns:1fr;gap:3px}
+  .gantt-ticks{display:block}
+  .mcard .mv{font-size:22px}
+  .mcard.lead .mv{font-size:28px}
+  .pieholder{width:100%;max-width:260px;margin:0 auto}
+  .sidegrid{grid-template-columns:1fr}
+  .sidegrid3{grid-template-columns:1fr}
+  .scol{flex-direction:column}
+  .sidegrid3>.fv-card .fv-cab,.sidegrid3>.fv-card .fv-pe,
+  .sidegrid3>.fv-card .fv-row{grid-template-columns:40px 1fr 84px;gap:5px}
+  .sidegrid3>.fv-card .fv-q{font-size:15px}
+  .sidegrid3>.fv-card .fv-v{font-size:12.5px}
+  .sidegrid3>.fv-card .fv-tr span{font-size:11px}
+}
+@media (max-width:560px){
+  .sgrid.c4,.sgrid.c3{grid-template-columns:1fr}
+}
+
+/* ---------- subaba "Indicadores" de Novos Negócios (12/11/2026) ----------
+   Tudo escopado em `.ind-root`, o wrapper que envolve só o retorno de
+   renderNNIndic(). Nenhuma regra aqui toca `.mcard`, `.metrics-grid`,
+   `.sec-title`, `.pill` ou `.vbar` fora deste escopo — são as mesmas classes
+   que Início, Faturamento, DOM, DRH, SG&A e Áreas de Apoio usam, e mexer na
+   base delas mexeria em todas ao mesmo tempo. */
+.ind-root .mcard{position:relative}
+.ind-root .mcard .mv{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ind-root .mcard .ind-ico{display:inline-flex;flex-shrink:0;opacity:.5;color:var(--ink3)}
+.ind-root .mcard.lead .ind-ico{color:var(--or);opacity:.75}
+/* o cartão da taxa de vitória é o único com o donut ao lado — os outros dois
+   seguem a coluna padrão do .mcard, sem precisar de regra nenhuma aqui */
+.ind-root .mcard.ind-kpi-row{flex-direction:row;align-items:center;gap:14px}
+.ind-root .mcard.ind-kpi-row .ind-kpi-main{flex:1;min-width:0}
+.ind-root .ind-kpi-donut{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.ind-root .ind-kpi-donut-leg{font-size:11px;color:var(--ink3);line-height:1.6;white-space:nowrap}
+.ind-root .ind-kpi-donut-leg i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+.ind-root .sec-title .ind-ico{vertical-align:-2px;margin-right:4px;opacity:.65}
+/* barra de peso da tabela "pipeline por responsável" — mesmo desenho da
+   carteira por cliente (regra 4: sólido é valor conhecido, hachura é o que
+   ainda não tem estimativa), mas em classe própria: .cart-tbl é de outra
+   tabela e mudar a dela mudaria a carteira por cliente junto. */
+.ind-root .resp-tbl .vb{width:110px}
+.ind-root .resp-tbl .vbar{display:flex;align-items:center;height:7px;border-radius:4px;
+  overflow:hidden;background:var(--line2)}
+.ind-root .resp-tbl .vbar i{display:block;height:100%;background:#1E88E5;border-radius:4px 0 0 4px}
+.ind-root .resp-tbl .vbar i.cheio{border-radius:4px}
+.ind-root .resp-tbl .vbar b{flex:1;height:100%;font-weight:400;
+  background-image:repeating-linear-gradient(135deg,
+    var(--ink4) 0 2px,transparent 2px 5px);opacity:.5}
+/* os cartões de lacuna — mesma classe .card do resto do painel, só em grade */
+.ind-lacunas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.ind-lacuna{display:flex;flex-direction:column;gap:6px}
+.ind-lacuna p{font-size:12px;color:var(--ink3);line-height:1.5;margin:0}
+.ind-lacuna .pill{align-self:flex-start}
+@media print{
+  body{background:#fff;padding:0}
+  .nav-tabs,.chips{display:none}
+  .pane{display:block!important;page-break-before:always}
+  #dash-wrapper{box-shadow:none;max-width:none}
+}
+</style>
+<!-- Catálogo dos tokens de design já usados pelo CSS acima (cor, fonte) — ver
+     legado/modelo/marca/tokens.json. Puramente informativo: não dirige
+     nenhum estilo, não é lido por JS nenhum do painel. Existe para quem for
+     ler o HTML publicado enxergar os valores sem abrir o CSS. -->
+<script type="application/json" id="design-tokens">__DESIGN_TOKENS__</script>

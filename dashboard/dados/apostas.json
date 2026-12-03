@@ -1,0 +1,92 @@
+{
+  "versao": 1,
+  "nota": "Sentiu falta de feedback mais frequente da liderança. Reunião de alinhamento realizada; próximos passos definidos com o parceiro.",
+  "apostas": {
+    "Item Bússola 99": {
+      "tipo": "conversao",
+      "cliente": "CONTOSO",
+      "nome": "Projeto Zênite 57",
+      "marcado_em": "2026-12-01",
+      "por": "(não informado)"
+    },
+    "Item Jade 39": {
+      "tipo": "conversao",
+      "cliente": "CONTOSO",
+      "nome": "Projeto Gaia 61",
+      "marcado_em": "2026-12-01",
+      "por": "Item Aurora 35"
+    },
+    "Item Granito 89": {
+      "tipo": "conversao",
+      "cliente": "CONTOSO",
+      "nome": "Projeto Lótus 31",
+      "marcado_em": "2026-12-01",
+      "por": "Item Aurora 35"
+    },
+    "Item Fênix 25": {
+      "tipo": "conversao",
+      "cliente": "CONTOSO",
+      "nome": "SEQUOIA",
+      "marcado_em": "2026-12-01",
+      "por": "Item Aurora 35"
+    },
+    "Item Aurora 15": {
+      "tipo": "conversao",
+      "cliente": "CONTOSO",
+      "nome": "KAIROS",
+      "marcado_em": "2026-12-01",
+      "por": "Item Aurora 35"
+    },
+    "Item Rubi 92": {
+      "tipo": "conversao",
+      "cliente": "BLUEYONDER",
+      "nome": "MONITORAMENTO DE FAUNA",
+      "marcado_em": "2026-12-01",
+      "por": "Item Aurora 35"
+    },
+    "Item Hélio 45": {
+      "tipo": "renovacao",
+      "cliente": "ADVENTURA",
+      "nome": "AURORA FASE 2 [RENOVACAO]",
+      "marcado_em": "2026-12-01",
+      "por": "Item Aurora 35"
+    },
+    "Item Ímpeto 91": {
+      "tipo": "conversao",
+      "cliente": "WOODGROVE",
+      "nome": "Projeto Cometa 30",
+      "marcado_em": "2026-12-01",
+      "por": "Item Aurora 35"
+    },
+    "Item Íris 38": {
+      "tipo": "conversao",
+      "cliente": "TASMAN CULTURAL",
+      "nome": "POLAR BEACON",
+      "marcado_em": "2026-12-01",
+      "por": "Item Aurora 35"
+    },
+    "Item Lótus 26": {
+      "tipo": "renovacao",
+      "cliente": "TAILSPIN",
+      "nome": "BOREAL [RENOVACAO 2027]",
+      "marcado_em": "2026-12-01",
+      "por": "Item Aurora 35"
+    },
+    "Item Aurora 60": {
+      "tipo": "renovacao",
+      "cliente": "TAILSPIN",
+      "nome": "CEDRO [RENOVACAO 2027]",
+      "marcado_em": "2026-12-01",
+      "por": "Item Aurora 35"
+    },
+    "Item Lumen 44": {
+      "tipo": "renovacao",
+      "cliente": "TAILSPIN",
+      "nome": "DELTA HUB [RENOVACAO 2027]",
+      "marcado_em": "2026-12-01",
+      "por": "Item Aurora 35"
+    }
+  },
+  "atualizado_em": "Item Delta 18",
+  "atualizado_por": "(não informado)"
+}
