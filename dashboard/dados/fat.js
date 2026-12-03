@@ -188,7 +188,8 @@ const FAT_HIST = {
 };
 const APOSTAS_SERVIDOR = (() => {
   try {
-    if (!/^https?:$/.test(location.protocol)) return null;
+    // demo: no apostas service behind GitHub Pages or a local file
+    if (!/^https?:$/.test(location.protocol) || /github\.io$/.test(location.hostname)) return null;
     const x = new XMLHttpRequest();
     x.open('GET', 'api/apostas', false);
     x.send();
