@@ -1360,7 +1360,7 @@ function alocPessoas(ym){
 const RAD = { abertos: {} };
 
 function blocoAlocDom(){
-  const DEP = 'DOM';
+  const DEP = 'DPT1';   // the DOM department (codes are anonymized in the demo data)
   const nM = RHA.meses.length;
   const ultimo = (p) => {
     for (let i = nM - 1; i >= 0; i--) if (p.tot[i] > 0) return i;
