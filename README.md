@@ -1,5 +1,9 @@
 # Executive Dashboard & Weekly Report
 
+**▶ [Open the live demo dashboard](https://ofabiosaraujo.github.io/executive-dashboard/)**
+ · [weekly e-mail](https://ofabiosaraujo.github.io/executive-dashboard/email.html)
+ · the PowerPoint deck downloads from the dashboard's *Baixar apresentação* button
+
 A weekly executive dashboard and its automated weekly report, built for a
 regional unit of a Brazilian R&D institute. It turned a
 week of manual spreadsheet consolidation into a daily unattended routine:

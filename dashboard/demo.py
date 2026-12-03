@@ -18,6 +18,7 @@ Everything in dados/ is fictitious. See ../README.md.
 """
 import base64
 import pathlib
+import shutil
 import subprocess
 import sys
 
@@ -52,7 +53,13 @@ def main():
     run(PY, "build.py")
     run(PY, "build.py", "--so-aba", "drh")
     run("node", "report/gerar_briefing.js", "--infografico", "--embutir")
-    print("\nOpen saida/Dashboard_Executivo_Demo.html in a browser.")
+    # the copies GitHub Pages serves (docs/ is the Pages folder)
+    docs = RAIZ.parent / "docs"
+    shutil.copyfile(RAIZ / "saida" / "Dashboard_Executivo_Demo.html", docs / "index.html")
+    email = sorted((RAIZ / "report" / "saida").glob("briefing_*_infografico.html"))[-1]
+    shutil.copyfile(email, docs / "email.html")
+    print("\nOpen saida/Dashboard_Executivo_Demo.html in a browser "
+          "(also copied to docs/index.html, the GitHub Pages site).")
 
 
 if __name__ == "__main__":
