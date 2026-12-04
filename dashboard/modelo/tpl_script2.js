@@ -161,7 +161,7 @@ function homeFontes(){
    centraliza o sumário, e o rodapé de fontes encosta embaixo. Ver `#pane-home.on`
    no CSS — é lá que a coluna se arma. */
 function renderHome(){
-  /* sem título aqui: a barra do topo já diz "Dashboard Executivo - Demo", e repetir logo abaixo só roubava espaço do sumário */
+  /* sem título aqui: a barra do topo já diz "Dashboard Executivo", e repetir logo abaixo só roubava espaço do sumário */
   return '<div class="home-mid">'+
       '<div class="home-grid">'+
         /* ⚠️ O SUMÁRIO SEGUE AS ABAS DO PAINEL, e isso é obrigatório num
