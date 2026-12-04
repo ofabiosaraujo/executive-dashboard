@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════════════════
-   Weekly Report — Demo Manaus · Semana 39
+   Weekly Report — Orion Manaus · Semana 39
    Gera o .pptx a partir dos MESMOS dados do dashboard (ver data.js).
    Padrão visual do Weekly Report 33: fundo branco, título 40pt, régua laranja,
    Poppins, cards de borda clara e os laranjas da marca.
@@ -55,8 +55,8 @@ const MESES_ABR = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','
 
 const pres = new pptxgen();
 pres.layout = 'LAYOUT_WIDE';
-pres.author = 'Demo Manaus';
-pres.title  = 'Weekly Report — Demo Manaus · Semana ' + SEMANA;
+pres.author = 'Orion Manaus';
+pres.title  = 'Weekly Report — Orion Manaus · Semana ' + SEMANA;
 /* Sem isto o tema do arquivo declara Calibri e os gráficos saem em Arial:
    o pptxgenjs só usa Poppins onde fontFace é dito explicitamente. */
 pres.theme  = { headFontFace: FONT, bodyFontFace: FONT };
@@ -1015,7 +1015,7 @@ function limitarTopico(t) {
    (APC e AIP.pptx), e só mudam quando o slide novo da área chegar. */
 /* DECK_SAIDA existe para ensaio: com o .pptx aberto no PowerPoint o Windows
    trava o arquivo e a geração morre em EBUSY. A rotina nunca define a variável. */
-const NOME_PPTX = 'Weekly_Report_Demo_S' + SEMANA + '.pptx';
+const NOME_PPTX = 'Weekly_Report_Orion_S' + SEMANA + '.pptx';
 const OUT = process.env.DECK_SAIDA || __dirname + '/' + NOME_PPTX;
 /* o botão de download do painel precisa do MESMO nome, e ele era escrito à mão
    no modelo/tpl_script2.js. Agora sai daqui, e o build.py o substitui na marca

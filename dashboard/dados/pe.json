@@ -14,7 +14,7 @@
    "n": 1,
    "linhas": [
     "Item Polaris 25",
-    "DEMO",
+    "ORION",
     "Amazônia",
     "Item Equinox 69",
     "Cronograma revisado e validado com as áreas envolvidas."
@@ -75,7 +75,7 @@
     "Recebeu proposta externa com crescimento de carreira.",
     "Comentou sobrecarga nas últimas entregas e pediu mais planejamento.",
     "Item Equinox 79",
-    "Premissa de demonstração: crescimento gradual da base atual de clientes."
+    "Premissa: crescimento gradual da base atual de clientes."
    ]
   },
   {
@@ -149,7 +149,7 @@
     "29%",
     "Item Delta 33",
     "Sumário",
-    "Premissa de demonstração: crescimento gradual da base atual de clientes. Destacou o ambiente colaborativo e o aprendizado técnico."
+    "Premissa: crescimento gradual da base atual de clientes. Destacou o ambiente colaborativo e o aprendizado técnico."
    ]
   },
   {
@@ -168,7 +168,7 @@
     "Item Aurora 55",
     "Item Vega 41",
     "Item Granito 74",
-    "Premissa de demonstração: crescimento gradual da base atual de clientes.",
+    "Premissa: crescimento gradual da base atual de clientes.",
     "Item Granito 54",
     "Item Eclipse 62",
     "Item Tróia 89",
@@ -236,7 +236,7 @@
    "n": 10,
    "linhas": [
     "Item Lótus 61",
-    "Premissa de demonstração: crescimento gradual da base atual de clientes."
+    "Premissa: crescimento gradual da base atual de clientes."
    ]
   }
  ],
@@ -720,7 +720,7 @@
   {
    "grupo": "nLdI",
    "situacao": "outros",
-   "nome": "DemoLab",
+   "nome": "OrionLab",
    "v": [
     0,
     0,
@@ -1065,7 +1065,7 @@
    ]
   },
   {
-   "premissa": "Premissa de demonstração: crescimento gradual da base atual de clientes.",
+   "premissa": "Premissa: crescimento gradual da base atual de clientes.",
    "justificativa": "",
    "anos": [
     2026,

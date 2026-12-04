@@ -196,7 +196,7 @@ const MULHERES = FECHOU_NO_MES.filter(v => {
 /* ── o deck ────────────────────────────────────────────────────────────────── */
 const pres = new pptxgen();
 pres.layout = 'LAYOUT_WIDE';
-pres.author = 'Demo Manaus · DRH';
+pres.author = 'Orion Manaus · DRH';
 pres.title = 'Status de Vagas · R&S Manaus · ' + dbr(META.dataBase);
 pres.theme = { headFontFace: FONT, bodyFontFace: FONT };
 

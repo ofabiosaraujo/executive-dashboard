@@ -237,15 +237,15 @@ const peFomHoje = val => peRepartirFom(
    nomeia a BLUEYONDER, e a de O&G nomeia o "OP 2991", que é o projeto da linha da
    Woodgrove. Essas duas entram, e o cartão imprime por que cada uma entrou.
 
-   ⚠️ O DemoLab (R$ X no plano de 2026) FICA DE FORA. O faturamento tem uma
-   conta "DEMO — MAN" de R$ X que se parece — mas parecer não é ser, e
+   ⚠️ O OrionLab (R$ X no plano de 2026) FICA DE FORA. O faturamento tem uma
+   conta "ORION — MAN" de R$ X que se parece — mas parecer não é ser, e
    enquadrá-la multiplicaria a resposta por dez. A dúvida é nomeada no cartão em
    vez de ser resolvida por conta própria (regra 3). */
 const PE_FORA_COMPONENTES = {
   'mrn': 'a premissa de Mineração da planilha nomeia a BLUEYONDER',
   'woodgrove': 'a premissa de O&G nomeia o "OP 2991", que é o projeto desta conta',
 };
-const PE_FORA_DUVIDA = 'DemoLab';
+const PE_FORA_DUVIDA = 'OrionLab';
 function peForaComponentes() {
   const cs = (typeof FAT !== 'undefined' && FAT) ? (FAT.clientes || []) : [];
   const dentro = cs.filter(c => PE_FORA_COMPONENTES[peCh(c.n)]);
@@ -284,7 +284,7 @@ const PE_CLI_BASE = [
    existe enquanto a decisão valer; o cartão nomeia quem saiu e por quê, para a
    lista não encolher calada. */
 const PE_CLI_FORA = {
-  'demoman': 'é o laboratório de confiabilidade da própria unidade — '
+  'orionman': 'é o laboratório de confiabilidade da própria unidade — '
                + 'Fábio em 20/10/2026: "não iremos considerar para a meta"',
 };
 function peClientes() {
@@ -399,7 +399,7 @@ function peKpisCiclo() {
           dizia "leitura frágil" — um julgamento nosso sobre o número inteiro —,
           e o que ele quis registrar é só o que FICA DE FORA dele. O argumento
           completo continua no `title`, onde quem quiser conferir o acha.
-          ⚠️ O que NÃO pode sumir é a menção ao DemoLab: sem ela o cartão afirma
+          ⚠️ O que NÃO pode sumir é a menção ao OrionLab: sem ela o cartão afirma
           "R$ X de novos mercados" quando o plano previu R$ X para uma
           conta que o faturamento talvez já tenha — e quem lê não teria como
           desconfiar da diferença de dez vezes (regra 4). */
@@ -410,7 +410,7 @@ function peKpisCiclo() {
             + 'premissa da planilha nomeia: a de Mineração nomeia a BLUEYONDER e a de '
             + 'O&G nomeia o "OP 2991", que é o projeto da Woodgrove. O '
             + PE_FORA_DUVIDA + ' (R$ 3,0 mi no plano deste ano) fica de fora '
-            + 'porque a conta "DEMO — MAN" do faturamento apenas se parece '
+            + 'porque a conta "ORION — MAN" do faturamento apenas se parece '
             + 'com ele — e enquadrá-la multiplicaria a resposta por dez.',
        linhas: fc.contas.map(c => [c.n + (c.p > 0 ? '' : ' · ainda oportunidade'),
                                    peMi2(c.v)])});
@@ -509,7 +509,7 @@ function peApostas() {
   const NC = (typeof NN !== 'undefined' && NN && NN.carteira) ? NN.carteira : [];
   NC.forEach(c => { nnCli[peChCli(c.c)] = c; });
 
-  /* ⚠️ SEGMENTO NÃO É CLIENTE. "O&G", "Mineração" e "DemoLab" são linhas de
+  /* ⚠️ SEGMENTO NÃO É CLIENTE. "O&G", "Mineração" e "OrionLab" são linhas de
      MERCADO no plano, não contas — no faturamento elas aparecem com o nome da
      empresa (Woodgrove, BLUEYONDER). Marcar essas linhas como "sem frente" seria
      mentir; elas saem separadas, como o que são. */

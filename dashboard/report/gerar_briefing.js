@@ -46,7 +46,7 @@ const INFOGRAFICO = process.argv.includes('--infografico');
 /* ⚠️ O E-MAIL NÃO LEVA LINK PARA O DASHBOARD enquanto o painel não tiver
    autenticação: a thread que recebe o report é maior do que o público que pode
    abrir o painel. A chave mora AQUI, num lugar só, e não a URL espalhada pelo
-   template — no dia em que o login Demo subir, vira true e o botão volta. */
+   template — no dia em que o login Orion subir, vira true e o botão volta. */
 const COM_LINK = false;
 const URL_PAINEL = 'http://10.0.0.10:5175/executivo.html';
 
@@ -1326,7 +1326,7 @@ function envelope(corpo, dt) {
     C.linha + ';font-family:' + FONTE + '">' +
     '<tr><td style="height:4px;background:' + C.laranja + ';font-size:0;line-height:0">&nbsp;</td></tr>' +
     '<tr><td style="padding:20px 24px 4px 24px;font-family:' + FONTE + '">' +
-    '<div style="font-size:17px;font-weight:700;color:' + C.ink + '">Weekly Report — Demo</div>' +
+    '<div style="font-size:17px;font-weight:700;color:' + C.ink + '">Weekly Report — Orion</div>' +
     '<div style="font-size:12px;color:' + C.ink3 + ';padding-top:2px">Semana ' + SEMANA +
     ' · ' + dm(SEG) + ' a ' + dm(SEX) + '</div></td></tr>' +
     corpo + rodape(dt) +

@@ -6,7 +6,7 @@ const path = require('path'), { pathToFileURL } = require('url');
    que existia olhava sempre o executivo. `node testes/dbg2.js Dashboard_PE.html`
    agora renderiza o que se pede. */
 const HTML = pathToFileURL(path.join(__dirname, '..', 'saida',
-  process.argv[2] || 'Dashboard_Executivo_Demo.html')).href;
+  process.argv[2] || 'Dashboard_Executivo.html')).href;
 (async () => {
   const b = await abrir();
   const p = await b.newPage({viewport:{width:1440,height:1000}});

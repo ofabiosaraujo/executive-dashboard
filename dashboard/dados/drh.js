@@ -9,7 +9,7 @@ const DRH = {
   nota:"Recebeu proposta externa com crescimento de carreira.",
   highlights:[
     "Sentiu falta de feedback mais frequente da liderança.",
-    "Premissa de demonstração: crescimento gradual da base atual de clientes.",
+    "Premissa: crescimento gradual da base atual de clientes.",
     "Elogiou o acompanhamento do gestor e a comunicação do projeto.",
     "Elogiou o acompanhamento do gestor e a comunicação do projeto.",
     "Levantamento de requisitos concluído; estimativa em revisão."

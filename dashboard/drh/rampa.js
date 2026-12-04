@@ -75,7 +75,7 @@ const VIVO = d => d === 'Ativo' || d === 'On hold' || d === 'Aceito';
 // O ciclo acompanhado começa em janeiro de 2026; o que é anterior fica fora das séries mensais.
 const CORTE = '2026-01';
 // Matizes validadas para daltonismo + três degraus de ardósia para a cauda.
-// ⚠️ Design System DEMO (19/11/2026): as 5 primeiras vêm da paleta de
+// ⚠️ Design System ORION (19/11/2026): as 5 primeiras vêm da paleta de
 // marca+apoio, mesma família de matiz de antes — ver a mesma nota em
 // modelo/tpl_script1.js (HUES). A cauda (ardósia + #C4B9AC) fica como estava.
 const PALETA = ['#f18b21','#0f124a','#a4c496','#9597d3','#b0176b','#455A64','#6C8794','#93A9B3','#C4B9AC'];
@@ -424,7 +424,7 @@ const ETP = {}; META.etapas.forEach((e, i) => ETP[e] = i);
    técnica → etapa cliente → etapa RH → contratados. É o mesmo vocabulário do
    agrupamento que eles usam no e-mail semanal de vagas, já reproduzido no
    `GRUPO_ETAPA` do `report_rs.js` — e o único que mudou de fato foi
-   "Entrevista Demo", que virou "Etapa técnica"; os outros três já estavam
+   "Entrevista Orion", que virou "Etapa técnica"; os outros três já estavam
    assim. Nomear os degraus como o DRH os nomeia não é inventar classificação:
    o que define cada nível continua sendo o `Status Processo Seletivo` da
    planilha, listado no `e` de cada degrau. */
@@ -788,7 +788,7 @@ const APROVEITA_BOLSA = 'Aproveitamento de Bolsista';
 /* ⚠️ A planilha tem OUTRAS origens que falam de estagiário ou bolsa, e elas se
    dividem em dois grupos que não podem ser contados juntos:
 
-     ENTRADA no estágio — "Aproveitamento Estágio Elas no Demo" (14),
+     ENTRADA no estágio — "Aproveitamento Estágio Elas no Orion" (14),
        "Aproveitamento Estágio de Verão" (7), "Aproveitamento Aprendiz" (1).
        Todas as 22 entraram como Estagiário Regular: é o oposto de efetivar.
 
@@ -1347,7 +1347,7 @@ function abertas(vs, opc) {
      percentual acima de 100 sem ninguém entender por quê. */
   /* ⚠️ E ELE SAI DO MESMO RECORTE DA TABELA "Vagas planejadas" (14/10/2026):
      só os projetos que têm vaga em processo. Sem isso os dois números do painel
-     discordavam na cara do leitor — o Demo aparecia como "(16)" na linha de
+     discordavam na cara do leitor — o Orion aparecia como "(16)" na linha de
      Vagas abertas e como "14" na tabela de Vagas planejadas, porque a primeira
      contava o plano INTEIRO do cliente e a segunda só o dos projetos vivos.
      Foi o render do slide do report que expôs isso: ele usa o recorte desde o
@@ -1406,7 +1406,7 @@ function abertas(vs, opc) {
 
   /* ⚠️ OS PROJETOS DAS VAGAS ABERTAS SÃO OUTRO CONJUNTO, não um recorte do
      plano (Fábio, 07/10/2026). Um projeto pode ter vaga aberta sem estar no
-     orçamento — é o caso das 9 do Demo sem mês planejado — e outro pode
+     orçamento — é o caso das 9 do Orion sem mês planejado — e outro pode
      estar no plano com tudo já fechado. Por isso duas agregações, e as duas
      usam a mesma `chaveProj` para não repartir um projeto em dois pela grafia. */
   const abertoPorProj = {};
@@ -2283,7 +2283,7 @@ function rodapeMes(A) {
                 15 abertas hoje, todas no plano
        → "faltam 17" inclui 2 que não vão mais ser entregues.
 
-     Demo ·  7 planejadas = 2 fechadas + 5 em processo
+     Orion ·  7 planejadas = 2 fechadas + 5 em processo
                 14 abertas hoje, das quais só 5 estão no plano
        → as outras 9 nasceram fora do orçamento (sem mês planejado).
 
@@ -3506,7 +3506,7 @@ document.addEventListener('click', e => {
 
 /* ⚠️ O PROJETO AQUI NÃO TEM CÓDIGO PARA AGRUPAR, E A ORIGEM VARIA A GRAFIA.
    Em 06/10/2026 a mesma frente da Fabrikam aparecia como "KPM FABRIKAM" e
-   "KPM Fabrikam", e um projeto do Demo vinha com espaço na frente. Agrupado
+   "KPM Fabrikam", e um projeto do Orion vinha com espaço na frente. Agrupado
    pelo texto cru, um projeto vira duas linhas no quadro — a mesma armadilha que
    já duplicou alocação quando se agrupou por nome em vez de código.
    Aqui não há código: a chave é o nome sem acento, sem caixa e sem espaço
@@ -4706,7 +4706,7 @@ const MS_DEF = {
          dica: 'A empresa para quem a vaga está sendo aberta.'},
   dep:  {rot: 'Departamento', todos: 'Todos', subst: 'departamentos',
          chave: v => v.dep,
-         dica: 'A área da Demo que vai receber a pessoa contratada.'},
+         dica: 'A área da Orion que vai receber a pessoa contratada.'},
   cx:   {rot: 'Complexidade', todos: 'Todas', subst: 'níveis',
          chave: v => v.cx, ordem: ['Baixa', 'Média', 'Alta'],
          dica: 'O quanto o DRH considera difícil preencher a posição — quanto ' +

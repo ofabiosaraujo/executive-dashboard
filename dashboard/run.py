@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Run the whole pipeline end to end on the bundled demo data.
+"""Run the whole pipeline end to end on the bundled sample data.
 
-    python demo.py
+    python run.py
 
 It does what the scheduled routine did every day, minus the parts that need
 the company's systems (downloading spreadsheets, Power BI and Prophix exports,
@@ -55,10 +55,10 @@ def main():
     run("node", "report/gerar_briefing.js", "--infografico", "--embutir")
     # the copies GitHub Pages serves (docs/ is the Pages folder)
     docs = RAIZ.parent / "docs"
-    shutil.copyfile(RAIZ / "saida" / "Dashboard_Executivo_Demo.html", docs / "index.html")
+    shutil.copyfile(RAIZ / "saida" / "Dashboard_Executivo.html", docs / "index.html")
     email = sorted((RAIZ / "report" / "saida").glob("briefing_*_infografico.html"))[-1]
     shutil.copyfile(email, docs / "email.html")
-    print("\nOpen saida/Dashboard_Executivo_Demo.html in a browser "
+    print("\nOpen saida/Dashboard_Executivo.html in a browser "
           "(also copied to docs/index.html, the GitHub Pages site).")
 
 

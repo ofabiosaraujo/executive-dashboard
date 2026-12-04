@@ -1,7 +1,7 @@
 const abrir = require('./navegador');
 const path = require('path'), { pathToFileURL } = require('url');
 const HTML = pathToFileURL(path.join(__dirname, '..', 'saida',
-  'Dashboard_Executivo_Demo.html')).href;
+  'Dashboard_Executivo.html')).href;
 (async () => {
   const b = await abrir();
   const p = await b.newPage({viewport:{width:1440,height:1000}});

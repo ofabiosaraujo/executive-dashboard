@@ -641,7 +641,7 @@ function nnBuscaBox(N){
 
 /* ═══ Subaba "Indicadores" (12/11/2026) ═════════════════════════════════════
    Pedido do Fábio Araújo, a partir do documento "Indicadores de Desempenho —
-   Novos Negócios DEMO". V1 ENXUTA, por decisão do Fábio (Silva): só o que
+   Novos Negócios ORION". V1 ENXUTA, por decisão do Fábio (Silva): só o que
    o board de hoje sustenta sem inventar número — o resto fica NOMEADO como
    bloqueado, nunca calculado por aproximação (regra 4).
 

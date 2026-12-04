@@ -1,6 +1,6 @@
 # Executive Dashboard & Weekly Report
 
-**▶ [Open the live demo dashboard](https://ofabiosaraujo.github.io/executive-dashboard/)**
+**▶ [Open the live dashboard](https://ofabiosaraujo.github.io/executive-dashboard/)**
  · [weekly e-mail](https://ofabiosaraujo.github.io/executive-dashboard/email.html)
  · the PowerPoint deck downloads from the dashboard's *Baixar apresentação* button
 
@@ -45,11 +45,11 @@ Requirements: Python 3.10+, Node 18+, a Chromium-based browser for the tests.
 ```bash
 cd dashboard
 npm install
-python demo.py        # build dashboard + decks + e-mail from the demo data
+python run.py         # build dashboard + decks + e-mail from the sample data
 ```
 
-Then open `dashboard/saida/Dashboard_Executivo_Demo.html`.
-`demo.py` runs the same steps as the production routine, minus the parts that
+Then open `dashboard/saida/Dashboard_Executivo.html`.
+`run.py` runs the same steps as the production routine, minus the parts that
 need the company's systems (downloads, Power BI / Prophix exports, publishing).
 
 Tests (they render every tab and sub-tab in a headless browser):
@@ -134,9 +134,9 @@ These came from real incidents. Each one cost a week of wrong numbers.
 ```
 dashboard/
   build.py            assembles the HTML from modelo/ + dados/
-  demo.py             end-to-end run on the demo data
+  run.py              end-to-end run on the sample data
   modelo/             templates, scripts, embedded Poppins font, logo
-  dados/              demo data blocks (fictitious)
+  dados/              data blocks (fictitious)
   geradores/          spreadsheet → data block generators (need the real sources)
   drh/  nn/  pe/  infra/   tab modules (HR, sales pipeline, strategic plan, infra)
   ppt/                Weekly Report deck (pptxgenjs)

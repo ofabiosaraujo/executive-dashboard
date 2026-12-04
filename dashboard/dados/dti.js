@@ -12,7 +12,7 @@ const DTI = {
       "Levantamento de requisitos concluído; estimativa em revisão.",
       "Item Rubi 32",
       "Destacou o ambiente colaborativo e o aprendizado técnico.",
-      "Premissa de demonstração: crescimento gradual da base atual de clientes.",
+      "Premissa: crescimento gradual da base atual de clientes.",
       "Item Delta 83",
     ] },
     { t:'Próximos passos', itens:[
@@ -32,7 +32,7 @@ const DTI = {
       { v:"Item Equinox 74", risco:true },
       { v:"Item Polaris 10", risco:true },
       { v:"Item Nebulosa 53", risco:true },
-      { v:"Premissa de demonstração: crescimento gradual da base atual de clientes.", risco:true },
+      { v:"Premissa: crescimento gradual da base atual de clientes.", risco:true },
     ] },
   ]
 };

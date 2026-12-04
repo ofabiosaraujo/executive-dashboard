@@ -4,7 +4,7 @@ const fs = require('fs'), crypto = require('crypto');
 const path = require('path'), os = require('os'), { pathToFileURL } = require('url');
 const RAIZ = path.join(__dirname, '..');
 const HTML = pathToFileURL(path.join(RAIZ, 'saida',
-  'Dashboard_Executivo_Demo.html')).href;
+  'Dashboard_Executivo.html')).href;
 
 (async () => {
   const browser = await abrir();

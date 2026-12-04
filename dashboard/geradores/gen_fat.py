@@ -72,7 +72,7 @@ ROTULO = {
      '[MUNSON] FMT/Olympus — Teletrop, teleconsultoria em medicina tropical',
 }
 
-NORM = {'FABRIKAMLEAD ELETRONICA DO BRASIL': 'FABRIKAMLEAD', 'DEMO - MAN': 'DEMO — MAN',
+NORM = {'FABRIKAMLEAD ELETRONICA DO BRASIL': 'FABRIKAMLEAD', 'ORION - MAN': 'ORION — MAN',
         'INSTITUTO NACIONAL DE PESQUISAS DA AMAZONIA': 'WINGTIP', 'MINISTERIO DA SAUDE': 'MIN. DA SAÚDE',
         'PROSEWARE INSTRUMENTO': 'PROSEWARE'}
 
@@ -135,7 +135,7 @@ const CONV_TOTAL = CONV_SOMA.reduce((s, c) => s + c.d, 0);
    grandeza medida em dois pontos, e o rótulo do eixo já os distingue */
 const FUNIL_COR = { meta:'#404040', base:'#1565C0', out:'#F7941D', gap:'#BF360C',
   /* as três faixas de oportunidade: azul do mais provável ao menos, e dourado
-     na cauda — a mesma leitura da referência da Demo, e distinguíveis entre
+     na cauda — a mesma leitura da referência da Orion, e distinguíveis entre
      si mesmo em impressão sem cor */
   opt100:'#42A5F5', opt95:'#90CAF9', opt90:'#E0B650' };"""
 

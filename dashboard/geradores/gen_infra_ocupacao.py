@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Bloco INFRA_OCUPACAO — Ocupação de espaços (The Office + Demo LAB), direto
+"""Bloco INFRA_OCUPACAO — Ocupação de espaços (The Office + Orion LAB), direto
 da planilha "EspaçosxOcupação 00.xlsx" (SharePoint, TaskForce_vMX), que
 alimenta o slide "Espaço x Ocupação" do relatório mensal do GSC.
 

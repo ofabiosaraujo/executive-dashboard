@@ -435,11 +435,11 @@ function renderGsc(){
         : '' });
 
     html += '<div class="sec-title sp" style="margin-top:14px"><span class="odot"></span>Manutenção — ordens de serviço</div>'+
-      '<div class="sgrid c2">'+cardSla(mo,'The Office')+cardSla(ml,'Demo LAB')+'</div>'+
+      '<div class="sgrid c2">'+cardSla(mo,'The Office')+cardSla(ml,'Orion LAB')+'</div>'+
       '<div class="infra-2col">'+
         (mo ? '<div class="card rh-card"><div class="rh-h">The Office — por categoria</div>'+
           barrasRanking(mo.porCategoriaMesSla, int)+'</div>' : '')+
-        (ml ? '<div class="card rh-card"><div class="rh-h">Demo LAB — por categoria</div>'+
+        (ml ? '<div class="card rh-card"><div class="rh-h">Orion LAB — por categoria</div>'+
           barrasRanking(ml.porCategoriaMesSla, int)+'</div>' : '')+
       '</div>'+
       (mo ? '<div class="infra-2col">'+

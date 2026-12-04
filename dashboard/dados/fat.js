@@ -22,7 +22,7 @@ const FAT = {
     { n:"TAILSPIN",        y:   7.380666, o:   7.380666, p:   7.380666, a:    0, c:0.06928 },
     { n:"CONTOSO",          y:   6.658411, o:   6.658411, p:   6.658411, a:    0, c:0.06250 },
     { n:"ADVENTURA",         y:    2.734351, o:    2.734351, p:    2.734351, a:    0, c:0.02567 },
-    { n:'DEMO — MAN',  y:    1.454223, o:    1.454223, p:    1.454223, a:    0, c:0.01365 },
+    { n:'ORION — MAN',  y:    1.454223, o:    1.454223, p:    1.454223, a:    0, c:0.01365 },
     { n:"FABRIKAM",          y:    1.234899, o:    1.234899, p:    1.234899, a:    0, c:0.01159 },
     { n:'FINEP',           y:    0.092253, o:    0.092253, p:    0.092253, a:    0, c:0.00087 },
     { n:"LAMNA",              y:    0.000374, o:    0.000374, p:    0.000374, a:    0, c:0.00000 },
@@ -126,7 +126,7 @@ const FAT_2027 = {
   opt: [ { k:'100', y:3.39573, o:3.39573, n:3 }, { k:'90-95', y:5.84099, o:6.20767, n:4 }, { k:'0-90', y:2.510882, o:13.933833, n:19 } ],
   assump: { v:61.053631, n:6,
     partes: [ { k:'kam', rot:'Assump. (KAM)', v:55.509631, n:2 }, { k:'nkam', rot:'Assump. (nKAM)', v:3.339, n:3 }, { k:'let', rot:'LET', v:2.205, n:1 } ],
-    itens: [ { id:"Item Lótus 61", cli:"NORTHWIND", proj:"Assumption Funil - Northwind MAN", fom:'SUFRAMA', classe:'kam', v:53.178631 }, { id:"Item Nebulosa 43", cli:"CONTOSO", proj:"Assumption Funil - Contoso MAN", fom:'SUFRAMA', classe:'kam', v:2.331 }, { id:"Item Jade 89", cli:'DEMO — MAN', proj:"Projeto Kappa 55", fom:'LET', classe:'let', v:2.205 }, { id:"Item Kelvin 73", cli:"ADVENTURA", proj:"Assumption Funil - Adventura MAN", fom:'LI', classe:'nkam', v:1.701 }, { id:"Item Ímpeto 51", cli:"FABRIKAM", proj:"Assumption Upsell Fabrikamlead", fom:'SUFRAMA', classe:'nkam', v:0.819 }, { id:"Item Sirius 98", cli:"ADVENTURA", proj:"Assumption Upsell Adventura", fom:'LI', classe:'nkam', v:0.819 } ] },
+    itens: [ { id:"Item Lótus 61", cli:"NORTHWIND", proj:"Assumption Funil - Northwind MAN", fom:'SUFRAMA', classe:'kam', v:53.178631 }, { id:"Item Nebulosa 43", cli:"CONTOSO", proj:"Assumption Funil - Contoso MAN", fom:'SUFRAMA', classe:'kam', v:2.331 }, { id:"Item Jade 89", cli:'ORION — MAN', proj:"Projeto Kappa 55", fom:'LET', classe:'let', v:2.205 }, { id:"Item Kelvin 73", cli:"ADVENTURA", proj:"Assumption Funil - Adventura MAN", fom:'LI', classe:'nkam', v:1.701 }, { id:"Item Ímpeto 51", cli:"FABRIKAM", proj:"Assumption Upsell Fabrikamlead", fom:'SUFRAMA', classe:'nkam', v:0.819 }, { id:"Item Sirius 98", cli:"ADVENTURA", proj:"Assumption Upsell Adventura", fom:'LI', classe:'nkam', v:0.819 } ] },
   clientes: [
     { n:"NORTHWIND",        y:   19.864284, o:  73.042916, p:   19.864284, a:   53.178631, c:0.57912 },
     { n:"CONTOSO",          y:   6.596121, o:   17.896202, p:    3.293127, a:    2.331, c:0.14189 },
@@ -134,7 +134,7 @@ const FAT_2027 = {
     { n:"LITWARE",           y:   7.049083, o:   7.049083, p:   7.049083, a:    0, c:0.05589 },
     { n:"TAILSPIN",        y:   6.448247, o:   6.702334, p:    1.499118, a:    0, c:0.05314 },
     { n:"ADVENTURA",         y:    0.539487, o:    5.513357, p:    0.266835, a:    2.52, c:0.04371 },
-    { n:'DEMO — MAN',  y:    0, o:    2.205, p:    0, a:    2.205, c:0.01748 },
+    { n:'ORION — MAN',  y:    0, o:    2.205, p:    0, a:    2.205, c:0.01748 },
     { n:"BLUEYONDER",             y:    1.013337, o:    1.125931, p:    0, a:    0, c:0.00893 },
     { n:"WOODGROVE",       y:    0.554249, o:    0.554249, p:    0, a:    0, c:0.00439 },
     { n:"COHO",           y:    0.553861, o:    0.553861, p:    0, a:    0, c:0.00439 },
@@ -168,7 +168,7 @@ const FAT_HIST = {
     'JABIL': {2022:0.613841, 2023:2.65198, 2024:0.16542, 2025:0},
     "LAMNA": {2022:0, 2023:0.723668, 2024:1.025212, 2025:1.536948},
     "CONTOSO": {2022:0, 2023:0, 2024:0.147164, 2025:2.312128},
-    'DEMO — MAN': {2022:0, 2023:0, 2024:0.046071, 2025:0.443071},
+    'ORION — MAN': {2022:0, 2023:0, 2024:0.046071, 2025:0.443071},
     "PROSEWARE": {2022:0, 2023:0.436841, 2024:0.007082, 2025:0},
     'FUNDAPE': {2022:0.09213, 2023:0, 2024:0, 2025:0},
     "TASMAN CULTURAL": {2022:0, 2023:0.019048, 2024:0.057227, 2025:-0.02897},
@@ -188,7 +188,7 @@ const FAT_HIST = {
 };
 const APOSTAS_SERVIDOR = (() => {
   try {
-    // demo: no apostas service behind GitHub Pages or a local file
+    // no apostas service behind GitHub Pages or a local file
     if (!/^https?:$/.test(location.protocol) || /github\.io$/.test(location.hostname)) return null;
     const x = new XMLHttpRequest();
     x.open('GET', 'api/apostas', false);

@@ -5,7 +5,7 @@
    e atrás de proxy corporativo.
    ⚠️ SÓ 400/500/700 ESTÃO EMBUTIDOS — falta o 600, que o CSS já usa em vário
    lugar (sai como negrito sintético do navegador até alguém convertê-lo).
-   O handoff do Design System (demo-dashboard-design-system/dashboard-
+   O handoff do Design System (orion-dashboard-design-system/dashboard-
    handoff/fonts/Poppins-SemiBold.ttf) tem o arquivo; falta convertê-lo para
    woff2 (precisa de fonttools+brotli, que esta sessão não pôde instalar) e
    embutir como uma quarta @font-face aqui. Embutir o .ttf cru em vez de
@@ -16,9 +16,9 @@ __DRH_CSS__
 __PE_CSS__
 __INFRA_CSS__
 :root{
-  /* ═══ DEMO — tokens do Design System oficial ═══════════════════════
-     Fonte: demo-dashboard-design-system/dashboard-handoff/
-     demo-tokens.css. Valores literais só aqui; o resto do arquivo lê
+  /* ═══ ORION — tokens do Design System oficial ═══════════════════════
+     Fonte: orion-dashboard-design-system/dashboard-handoff/
+     orion-tokens.css. Valores literais só aqui; o resto do arquivo lê
      por var(), direto ou pelos nomes de sempre do painel (logo abaixo). */
   --brand-primary:#f18b21; --brand-primary-text:#b56819;
   --brand-deep:#0f124a; --success:#173609; --brand-gray:#717271;
@@ -60,7 +60,7 @@ __INFRA_CSS__
   /* cauda residual, do maior para o menor */
   --n1:var(--support-pink-light); --n2:var(--support-lilac); --n3:var(--support-salmon);
 }
-/* pilha de fonte do Design System oficial da DEMO (demo-tokens.css
+/* pilha de fonte do Design System oficial da ORION (orion-tokens.css
    --font-sans): Poppins local, Arial como fallback — sem fonte de sistema no
    meio, que divergia de telas sem Poppins instalada localmente (ela só
    existe embutida no HTML, nunca no SO de quem abre o painel). */
@@ -79,7 +79,7 @@ body{background:var(--surface-page);color:var(--ink);padding:12px;-webkit-font-s
   min-height:calc(100vh - 24px);display:flex;flex-direction:column}
 
 /* ---------- top bar ---------- */
-/* ⚠️ Design System DEMO (19/11/2026, pedido do Fábio): a barra do topo
+/* ⚠️ Design System ORION (19/11/2026, pedido do Fábio): a barra do topo
    segue a intranet oficial (intranet.example.org) — fundo --brand-deep
    (o mesmo azul-marinho da barra de lá), não mais branco. A logo do painel
    É MANTIDA (a intranet não usa a logo completa, só um monograma — mas o
@@ -114,7 +114,7 @@ body{background:var(--surface-page);color:var(--ink);padding:12px;-webkit-font-s
   cursor:pointer;white-space:nowrap;transition:filter .15s,box-shadow .15s}
 .btn-dl:hover{filter:brightness(.94);box-shadow:0 2px 8px rgba(247,148,29,.35)}
 .btn-dl:active{filter:brightness(.88)}
-/* o "Sair" do login Demo: contorno, não preenchimento — ele não é a ação
+/* o "Sair" do login Orion: contorno, não preenchimento — ele não é a ação
    que alguém veio fazer, e um segundo botão laranja disputaria o clique com o
    download, que é. Só aparece quando o painel está atrás do proxy.
    Cores claras porque a barra agora é escura (--brand-deep). */
@@ -374,7 +374,7 @@ body{background:var(--surface-page);color:var(--ink);padding:12px;-webkit-font-s
 .sgrid.q5 .tall .mv{font-size:68px}
 .sgrid.q5 .tall .ml{font-size:16px}
 .sgrid.q5 .tall .mx{font-size:13px}
-/* ═══ Degradê do laranja DEMO no quadro de pessoal (Fábio, 02/10/2026) ═══
+/* ═══ Degradê do laranja ORION no quadro de pessoal (Fábio, 02/10/2026) ═══
    Pedido: "o tom mais forte para o mais fraco, da esquerda para a direita".
    O #F7941D cheio fica na coluna 1 (o cartão grande, com texto branco) e as
    quatro colunas seguintes recebem o mesmo laranja sobre branco a 26%, 18%,

@@ -490,7 +490,7 @@ function tabelaConv(ano){
    e só é editável quando ele responde — no painel publicado. Aberto do disco
    (ou em qualquer lugar sem o serviço), a tabela é de leitura: botão que não
    grava ensinaria a não confiar nos que gravam.
-   ⚠️ SEM SENHA, por decisão do Fábio, até a API nova com login Demo entrar
+   ⚠️ SEM SENHA, por decisão do Fábio, até a API nova com login Orion entrar
    em produção. Toda mudança vai para o log do serviço, com IP e o nome digitado.
    ⚠️ O RECÁLCULO É O DO `fat.js` (aplicarMarcasDoServidor), que roda no
    carregamento: salvar recarrega a página, e ela já nasce com o premissado novo. */
@@ -894,7 +894,7 @@ function tabelaClientes(cli, somaY, somaO, corte){
    tela. As quatro faixas de cima são frentes COMERCIAIS do board do Jira; a de
    baixo são linhas da planilha MANAUS PROJETOS OPORTUNIDADES. As de cima não
    têm coluna K e portanto NÃO entram na receita projetada: somar a coluna da
-   direita daria 210, que não significa nada. A referência da Demo se
+   direita daria 210, que não significa nada. A referência da Orion se
    comporta igual.
 
    ⚠️ A RECEITA PROJETADA não é a soma das faixas: é o somatório da coluna K de
@@ -1135,7 +1135,7 @@ function renderFat(){
           : { n:'GAP PREMISSADO', from:A.outlook,   to:A.meta,     show:A.gapPremissado, c:FUNIL_COR.gap }] : [])
   });
 
-  /* ⚠️ O `<h2>Faturamento Demo — 2026</h2>` SAIU (Fábio,
+  /* ⚠️ O `<h2>Faturamento Orion — 2026</h2>` SAIU (Fábio,
      14/10/2026). Ele era, porém, a única coisa na tela que dizia de que
      exercício a aba fala — e com o seletor de ano ligado isso importa: as
      seções de baixo (conversões, composição por cliente, fomentos) NÃO seguem o
@@ -1360,7 +1360,7 @@ function alocPessoas(ym){
 const RAD = { abertos: {} };
 
 function blocoAlocDom(){
-  const DEP = 'DPT1';   // the DOM department (codes are anonymized in the demo data)
+  const DEP = 'DPT1';   // the DOM department (codes are anonymized in this data)
   const nM = RHA.meses.length;
   const ultimo = (p) => {
     for (let i = nM - 1; i >= 0; i--) if (p.tot[i] > 0) return i;
@@ -2960,7 +2960,7 @@ function renderApoio(){
              x:'<b>'+DGR.requerAcao+'</b> sob nossa responsabilidade e <b>'+DGR.aguardandoParceiro+'</b> aguardando o parceiro'})+
       mcard({v:int(DGR.requerAcao), l:'Requer nossa atenção', cls:'diff-pos',
              t:'Contratos parados do NOSSO lado: esperam análise jurídica ou de '+
-               'negócio da Demo para andar.\n\nÉ o que dá para destravar '+
+               'negócio da Orion para andar.\n\nÉ o que dá para destravar '+
                'internamente.',
              x:pctf(DGR.requerAcao/DGR.total*100)+' da carteira · análise jurídica ou de negócio',
              meter:DGR.requerAcao/DGR.total*100})+
@@ -3096,7 +3096,7 @@ const SO_ABA = '__SO_ABA__';
    casaria. A marca continua sendo uma string porque o `build.py` só substitui
    texto; quem a reparte é esta linha. */
 const SO_ABAS = SO_ABA ? SO_ABA.split(',').map(s => s.trim()).filter(Boolean) : null;
-/* ⚠️ QUAL ARQUIVO É ESTE. Com o login do Demo na frente, todo mundo acessa
+/* ⚠️ QUAL ARQUIVO É ESTE. Com o login do Orion na frente, todo mundo acessa
    o MESMO endereço e o proxy escolhe o arquivo pelo grupo — então, no dia em
    que alguém disser "estou vendo a tela errada", não há URL que responda. Este
    `PERFIL` responde: abre o console e ele diz qual recorte o servidor entregou.

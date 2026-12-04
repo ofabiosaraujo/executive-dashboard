@@ -178,7 +178,7 @@ function peCartao(k) {
     '</div>';
 
   /* ⚠️ ESTES TRÊS NÃO SÃO EXPLICAÇÃO — SÃO RESSALVA, e por isso ficam na tela.
-     "Sem medição", "sem contar o DemoLab" e "em reais cresce, em participação
+     "Sem medição", "sem contar o OrionLab" e "em reais cresce, em participação
      cai" dizem que o número ao lado NÃO quer dizer o que parece. Mandá-los para
      o hint seria publicar o número sem a ressalva, que é o oposto da regra 4.
      O que mudou é o tamanho: eram seis linhas por cartão, hoje são uma linha —

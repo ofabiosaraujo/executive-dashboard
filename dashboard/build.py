@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-build.py — monta o Dashboard_Executivo_Demo.html.
+build.py — monta o Dashboard_Executivo.html.
 
 Só concatena: não lê planilha nenhuma e não calcula nada. Tudo que é dado vem
 pronto de `dados/`, gravado pelos geradores; tudo que é código vem de `modelo/`.
@@ -13,7 +13,7 @@ servidor, na máquina do Fábio ou num container sem precisar de ajuste.
 
 Uso:
     python3 build.py                       # grava ao lado, em saida/
-    python3 build.py --saida "C:/.../Dashboard_Executivo_Demo.html"
+    python3 build.py --saida "C:/.../Dashboard_Executivo.html"
 """
 
 import argparse
@@ -323,7 +323,7 @@ def arquivo_do_perfil(so):
         return "Dashboard_DRH.html"
     if so:
         return "Dashboard_%s.html" % so.upper().replace("-", "_")
-    return "Dashboard_Executivo_Demo.html"
+    return "Dashboard_Executivo.html"
 
 
 def gravar_manifesto():
@@ -620,7 +620,7 @@ def main():
     # precisa da lista — e o nome do perfil não serve para filtrar `TABS`.
     script = troca(script, "__SO_ABA__", ",".join(PERFIS[so]) if so else "",
                    "recorte de aba")
-    # quem este arquivo é, e se ele está atrás do login do Demo
+    # quem este arquivo é, e se ele está atrás do login do Orion
     script = troca(script, "__PERFIL__", so or "total", "perfil de acesso")
     script = troca(script, "__SSO__", "true" if SSO_ATIVO else "false", "SSO")
     body = troca(body, "__SSO_SAIR__", SSO_SAIR, "sair do SSO")
@@ -731,7 +731,7 @@ def main():
         alvo = nome_pptx.read_text(encoding="utf-8").strip()
     else:
         achados = sorted((RAIZ / "ppt").glob("Weekly_Report_*.pptx"))
-        alvo = achados[-1].name if achados else "Weekly_Report_Demo.pptx"
+        alvo = achados[-1].name if achados else "Weekly_Report_Orion.pptx"
         fala("  AVISO: ppt/pptx_nome.txt não existe — usando %s" % alvo)
     script = troca(script, "__PPTX_NOME__", alvo, "nome do pptx")
 

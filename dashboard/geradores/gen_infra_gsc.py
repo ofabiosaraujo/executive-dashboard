@@ -272,7 +272,7 @@ else:
         FALTANDO.append('energia (grafico)')
 
 # ─── Manutenção — The Office (dois slides: SLA por tipo + volume/tendência) ─
-s_sla_office = achar_slide('controle interno', 'the office') or achar_slide('controle interno', 'demo')
+s_sla_office = achar_slide('controle interno', 'the office') or achar_slide('controle interno', 'orion')
 s_vol_office = achar_slide('servicos da equipe de manutencao')
 manut_office = None
 
@@ -333,8 +333,8 @@ else:
         'porProfissional': por_profissional, 'porLocal': por_local, 'porTipoServico': por_tipo,
     }
 
-# ─── Manutenção — Demo LAB (um slide só: SLA por tipo + categorias do mês) ──
-s_lab = achar_slide('controle interno', 'demo lab')
+# ─── Manutenção — Orion LAB (um slide só: SLA por tipo + categorias do mês) ──
+s_lab = achar_slide('controle interno', 'orion lab')
 manut_lab = None
 if s_lab is None:
     FALTANDO.append('manutencao.eldLab (slide)')
@@ -367,6 +367,6 @@ if energia:
 if manut_office:
     print('  manutencao The Office: total do mes (SLA) = %s' % (manut_office['totalSla'],))
 if manut_lab:
-    print('  manutencao Demo LAB: total do mes (SLA) = %s' % (manut_lab['totalSla'],))
+    print('  manutencao Orion LAB: total do mes (SLA) = %s' % (manut_lab['totalSla'],))
 if FALTANDO:
     print('  AVISO: nao achei %s' % ', '.join(FALTANDO))

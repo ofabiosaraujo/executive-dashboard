@@ -2,7 +2,7 @@ node_modules/
 __pycache__/
 *.pyc
 
-# gerados pelo demo.py
+# gerados pelo run.py
 dashboard/saida/
 dashboard/report/saida/
 dashboard/ppt/*.pptx

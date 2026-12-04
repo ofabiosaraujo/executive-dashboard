@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   DASHBOARD EXECUTIVO — DEMO MANAUS
+   DASHBOARD EXECUTIVO — ORION MANAUS
    Base: Semana 37, fechada em 11/09/2026. A pasta trouxe SETE bases; faturamento,
    outlook do DOM e o quadro de pessoal do DRH seguem na extração de 03/09 da
    Semana 36 — e é o rodapé do dashboard que diz isso, bloco a bloco.
@@ -183,7 +183,7 @@ const timePct = (a,b) => { const s = dFrom(a), e = dFrom(b), tot = e - s;
    e tritanopia) mais três degraus neutros de ardósia para a cauda residual.
    Uma cor por entidade, estável em todos os gráficos do painel.
 
-   ⚠️ Design System DEMO (19/11/2026): as 5 HUES passam a vir da paleta
+   ⚠️ Design System ORION (19/11/2026): as 5 HUES passam a vir da paleta
    de marca+apoio, na mesma família de matiz de antes (laranja/azul/verde/
    roxo/rosa → laranja/azul-profundo/verde/lilás/rosa). --brand-terracotta
    fica de fora de propósito — o manual a reserva só a fotos de capa.
@@ -214,7 +214,7 @@ const CLI_COLOR = {
      convivem em vez de uma virar alias da outra (regra 3). */
   'FABRIKAM':         HUES[4],
   'ADVENTURA':        SLATE[0],
-  'DEMO — MAN': SLATE[1],
+  'ORION — MAN': SLATE[1],
   'OUTROS':         SLATE[2]
 };
 const COR_OUTROS = SLATE[2];

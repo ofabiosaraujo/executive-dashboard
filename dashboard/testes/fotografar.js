@@ -55,7 +55,7 @@ const CORTES = [480, 520, 560, 620, 700, 720, 760, 780, 820, 860, 900, 980,
 const CAMADA_B = CORTES.flatMap((c) => [c, c + 1]);
 
 const PAINEIS = {
-  total: 'Dashboard_Executivo_Demo.html',
+  total: 'Dashboard_Executivo.html',
   DRH: 'Dashboard_DRH.html',
   COMERCIAL: 'Dashboard_COMERCIAL.html',
   COMERCIAL_DOM: 'Dashboard_COMERCIAL_DOM.html',
